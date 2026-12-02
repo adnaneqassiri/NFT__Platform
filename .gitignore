@@ -1,16 +1,18 @@
 # Dependencies
 node_modules/
 
-# Build outputs
-dist/
-dist-ssr/
+# Hardhat
 artifacts/
 cache/
-typechain-types/
 coverage/
-coverage.json
+typechain-types/
+types/
 
-# Environment secrets
+# Frontend
+dist/
+.vite/
+
+# Environment
 .env
 .env.*
 !.env.example
@@ -18,13 +20,9 @@ coverage.json
 # Logs
 *.log
 
-# Editor and OS files
+# IDE
+.vscode/
 .idea/
-.DS_Store
-Thumbs.db
-*.swp
-*.swo
 
-# Local configuration
-/.aws/
-/.codex/
+# OS
+.DS_Store
