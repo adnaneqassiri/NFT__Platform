@@ -4,11 +4,15 @@
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {3.1}{\ignorespaces Architecture globale de la solution ArtChain}}{11}{figure.caption.5}%
 \addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Interface principale de la plateforme ArtChain}}{24}{figure.caption.16}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Interface de préparation et de création des NFT}}{25}{figure.caption.17}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Interface de consultation d'un NFT mis aux enchères}}{26}{figure.caption.18}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Interface de gestion de la collection utilisateur}}{27}{figure.caption.19}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {5.1}{\ignorespaces Résultats des tests unitaires du contrat ArtNFT}}{24}{figure.caption.16}%
-\contentsline {figure}{\numberline {5.2}{\ignorespaces Résultats des tests unitaires du contrat Marketplace}}{26}{figure.caption.18}%
-\contentsline {figure}{\numberline {5.3}{\ignorespaces Résultats des tests unitaires du système d'enchères}}{28}{figure.caption.20}%
-\contentsline {figure}{\numberline {5.4}{\ignorespaces Résultats globaux des tests unitaires des contrats intelligents ArtChain}}{30}{figure.caption.22}%
-\contentsline {figure}{\numberline {5.5}{\ignorespaces Validation de l'enregistrement des oeuvres sur IPFS}}{31}{figure.caption.25}%
-\contentsline {figure}{\numberline {5.6}{\ignorespaces Consultation des métadonnées JSON stockées sur IPFS}}{31}{figure.caption.26}%
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Résultats des tests unitaires du contrat ArtNFT}}{29}{figure.caption.21}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Résultats des tests unitaires du contrat Marketplace}}{31}{figure.caption.23}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Résultats des tests unitaires du système d'enchères}}{33}{figure.caption.25}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Résultats globaux des tests unitaires des contrats intelligents ArtChain}}{35}{figure.caption.27}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Validation de l'enregistrement des oeuvres sur IPFS}}{36}{figure.caption.30}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Consultation des métadonnées JSON stockées sur IPFS}}{36}{figure.caption.31}%
 \addvspace {10\p@ }

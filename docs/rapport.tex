@@ -965,6 +965,69 @@ Elle réduit également la quantité de données
 directement enregistrées dans les contrats
 intelligents.
 
+\section{Conception de l'interface utilisateur}
+
+L'interface utilisateur d'ArtChain a été conçue
+afin de simplifier l'accès aux fonctionnalités
+de la plateforme et de rendre les interactions
+avec les contrats intelligents accessibles
+depuis une application web.
+
+La conception repose sur une organisation
+modulaire comprenant quatre interfaces
+principales.
+
+\begin{table}[H]
+    \centering
+    \caption{Organisation des interfaces d'ArtChain}
+
+    \begin{tabularx}{\textwidth}{lX}
+        \toprule
+
+        \textbf{Interface}
+        & \textbf{Responsabilité}\\
+
+        \midrule
+
+        Explore &
+        Consultation des oeuvres numériques,
+        recherche et filtrage des annonces.\\
+
+        Create NFT &
+        Saisie des informations relatives
+        à une oeuvre et configuration
+        du taux de royalties.\\
+
+        NFT Details &
+        Consultation des caractéristiques
+        d'un NFT et accès aux mécanismes
+        de vente et d'enchères.\\
+
+        My Collection &
+        Consultation des NFT associés
+        à l'utilisateur et gestion
+        de leur mise en vente.\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Choix ergonomiques}
+
+L'interface adopte une identité graphique
+basée sur un thème sombre associé à des
+couleurs violettes.
+
+Une attention particulière est accordée
+à la lisibilité des informations,
+à la cohérence des composants et
+à la distinction entre les différents
+modes de commercialisation.
+
+L'organisation des interfaces permet
+également leur adaptation aux différentes
+tailles d'écran.
+
 % ==========================================
 % CHAPITRE 4
 % ==========================================
@@ -1463,6 +1526,114 @@ de développement.
 Cette approche permet de réaliser les
 expérimentations sans recourir à un
 service de stockage externe.
+
+
+\section{Développement de l'interface utilisateur}
+
+L'interface web est développée avec React.js,
+qui permet de structurer l'application
+sous forme de composants réutilisables.
+
+Vite est utilisé comme environnement
+de développement, tandis que Tailwind CSS
+et des styles CSS complémentaires assurent
+la mise en forme des interfaces.
+
+La navigation entre les pages repose
+sur React Router.
+
+Les bibliothèques Lucide React,
+Framer Motion et Sonner sont également
+utilisées pour les icônes, les animations
+et les notifications.
+
+\subsection{Interface de consultation des NFT}
+
+La page Explore constitue le point
+d'entrée principal de l'application.
+
+Elle présente les oeuvres numériques
+sous forme de cartes contenant leur
+image, leur nom, leur créateur et
+leur mode de commercialisation.
+
+Des mécanismes de recherche et de
+filtrage permettent de distinguer
+les ventes à prix fixe des enchères.
+
+\preuve{09_frontend_explore.png}
+{Interface principale de la plateforme ArtChain}
+
+\subsection{Interface de création des NFT}
+
+La page de création permet à l'utilisateur
+de renseigner le nom de son oeuvre,
+sa description, son image et le taux
+de royalties souhaité.
+
+Un aperçu dynamique permet de visualiser
+l'oeuvre avant sa publication.
+
+Des contrôles sont intégrés au formulaire
+afin de vérifier le format et la taille
+de l'image ainsi que la validité du
+taux de royalties.
+
+\preuve{10_frontend_create.png}
+{Interface de préparation et de création des NFT}
+
+\subsection{Interface de consultation détaillée}
+
+Chaque NFT dispose d'une page dédiée
+présentant ses caractéristiques,
+les informations relatives au créateur
+et les conditions de commercialisation.
+
+Dans le cas d'une enchère, un compte
+à rebours actualisé chaque seconde
+permet de visualiser le temps restant.
+
+Les actions proposées par l'interface
+sont adaptées à l'état du NFT et
+à son mode de commercialisation.
+
+\preuve{11_frontend_auction.png}
+{Interface de consultation d'un NFT mis aux enchères}
+
+\subsection{Interface de gestion de la collection}
+
+La page My Collection permet de regrouper
+les NFT associés à un utilisateur.
+
+Elle distingue les actifs disponibles
+des actifs faisant l'objet d'une
+mise en vente ou d'une enchère.
+
+Cette interface prévoit également
+les actions nécessaires à la gestion
+des annonces et des remboursements.
+
+\preuve{12_frontend_collection.png}
+{Interface de gestion de la collection utilisateur}
+
+\subsection{Architecture logicielle du frontend}
+
+Le frontend repose sur une séparation
+entre les pages, les composants graphiques
+réutilisables et les services techniques.
+
+Cette organisation facilite la maintenance
+du code et limite les dépendances entre
+la présentation et la logique blockchain.
+
+Une première validation des interfaces
+est réalisée à partir de données fictives.
+
+L'intégration des contrats intelligents
+et du stockage IPFS permettra ensuite
+de remplacer ces données par les
+informations réelles de l'environnement
+Ethereum local.
 
 % ==========================================
 % CHAPITRE 5
@@ -2031,6 +2202,21 @@ IPFS,
 IPFS Kubo,
 \textit{Kubo RPC API Reference}.
 \url{https://docs.ipfs.tech/reference/kubo/rpc/}
+
+\bibitem{react}
+React,
+\textit{Documentation officielle}.
+\url{https://react.dev/}
+
+\bibitem{tailwind}
+Tailwind CSS,
+\textit{Documentation officielle}.
+\url{https://tailwindcss.com/docs}
+
+\bibitem{reactrouter}
+React Router,
+\textit{Documentation officielle}.
+\url{https://reactrouter.com/}
 
 \end{thebibliography}
  

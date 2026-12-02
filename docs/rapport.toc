@@ -33,45 +33,53 @@
 \contentsline {subsection}{\numberline {3.4.5}Distribution des royalties}{15}{subsection.3.4.5}%
 \contentsline {section}{\numberline {3.5}Architecture de stockage des données}{16}{section.3.5}%
 \contentsline {subsection}{\numberline {3.5.1}Modélisation des métadonnées}{16}{subsection.3.5.1}%
-\contentsline {chapter}{\numberline {4}Réalisation et implémentation}{17}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Environnement et choix technologiques}{17}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Implémentation du contrat ArtNFT}{17}{section.4.2}%
-\contentsline {subsection}{\numberline {4.2.1}Création des NFT}{18}{subsection.4.2.1}%
-\contentsline {subsection}{\numberline {4.2.2}Gestion de la propriété}{18}{subsection.4.2.2}%
-\contentsline {subsection}{\numberline {4.2.3}Gestion des royalties}{18}{subsection.4.2.3}%
-\contentsline {subsection}{\numberline {4.2.4}Principales fonctions}{18}{subsection.4.2.4}%
-\contentsline {section}{\numberline {4.3}Implémentation du contrat Marketplace}{18}{section.4.3}%
-\contentsline {subsection}{\numberline {4.3.1}Gestion des annonces}{19}{subsection.4.3.1}%
-\contentsline {subsection}{\numberline {4.3.2}Acquisition des NFT}{19}{subsection.4.3.2}%
-\contentsline {subsection}{\numberline {4.3.3}Implémentation des royalties}{19}{subsection.4.3.3}%
-\contentsline {subsection}{\numberline {4.3.4}Principales fonctions du contrat}{20}{subsection.4.3.4}%
-\contentsline {subsection}{\numberline {4.3.5}Mesures de sécurité}{20}{subsection.4.3.5}%
-\contentsline {section}{\numberline {4.4}Implémentation du système d'enchères}{20}{section.4.4}%
-\contentsline {subsection}{\numberline {4.4.1}Création et enregistrement}{20}{subsection.4.4.1}%
-\contentsline {subsection}{\numberline {4.4.2}Traitement des offres}{21}{subsection.4.4.2}%
-\contentsline {subsection}{\numberline {4.4.3}Remboursement des participants}{21}{subsection.4.4.3}%
-\contentsline {subsection}{\numberline {4.4.4}Clôture et règlement}{21}{subsection.4.4.4}%
-\contentsline {subsection}{\numberline {4.4.5}Principales fonctions}{21}{subsection.4.4.5}%
-\contentsline {section}{\numberline {4.5}Intégration du stockage IPFS}{22}{section.4.5}%
-\contentsline {subsection}{\numberline {4.5.1}Processus d'enregistrement des oeuvres}{22}{subsection.4.5.1}%
-\contentsline {subsection}{\numberline {4.5.2}Principales fonctions du service}{22}{subsection.4.5.2}%
-\contentsline {subsection}{\numberline {4.5.3}Communication avec le noeud IPFS}{22}{subsection.4.5.3}%
-\contentsline {chapter}{\numberline {5}Tests, validation et résultats}{23}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Stratégie de validation}{23}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Tests unitaires du contrat ArtNFT}{23}{section.5.2}%
-\contentsline {section}{\numberline {5.3}Tests unitaires de la vente à prix fixe}{24}{section.5.3}%
-\contentsline {subsection}{\numberline {5.3.1}Validation du mécanisme de royalties}{25}{subsection.5.3.1}%
-\contentsline {subsection}{\numberline {5.3.2}Analyse des résultats}{26}{subsection.5.3.2}%
-\contentsline {section}{\numberline {5.4}Tests unitaires du système d'enchères}{26}{section.5.4}%
-\contentsline {subsection}{\numberline {5.4.1}Validation des contraintes temporelles}{27}{subsection.5.4.1}%
-\contentsline {subsection}{\numberline {5.4.2}Validation des royalties}{27}{subsection.5.4.2}%
-\contentsline {subsection}{\numberline {5.4.3}Analyse des résultats}{28}{subsection.5.4.3}%
-\contentsline {section}{\numberline {5.5}Validation des contraintes de sécurité}{28}{section.5.5}%
-\contentsline {subsection}{\numberline {5.5.1}Scénarios complémentaires}{29}{subsection.5.5.1}%
-\contentsline {subsection}{\numberline {5.5.2}Cohérence des opérations}{29}{subsection.5.5.2}%
-\contentsline {subsection}{\numberline {5.5.3}Bilan de la validation unitaire}{30}{subsection.5.5.3}%
-\contentsline {section}{\numberline {5.6}Validation du stockage IPFS}{31}{section.5.6}%
-\contentsline {subsection}{\numberline {5.6.1}Analyse des résultats}{32}{subsection.5.6.1}%
-\contentsline {chapter}{\numberline {6}Limites et perspectives}{33}{chapter.6}%
-\contentsline {chapter}{Conclusion générale}{34}{chapter*.27}%
-\contentsline {chapter}{Bibliographie}{35}{chapter*.28}%
+\contentsline {section}{\numberline {3.6}Conception de l'interface utilisateur}{16}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Choix ergonomiques}{17}{subsection.3.6.1}%
+\contentsline {chapter}{\numberline {4}Réalisation et implémentation}{18}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Environnement et choix technologiques}{18}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Implémentation du contrat ArtNFT}{18}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Création des NFT}{19}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Gestion de la propriété}{19}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Gestion des royalties}{19}{subsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.2.4}Principales fonctions}{19}{subsection.4.2.4}%
+\contentsline {section}{\numberline {4.3}Implémentation du contrat Marketplace}{19}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Gestion des annonces}{20}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Acquisition des NFT}{20}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Implémentation des royalties}{20}{subsection.4.3.3}%
+\contentsline {subsection}{\numberline {4.3.4}Principales fonctions du contrat}{21}{subsection.4.3.4}%
+\contentsline {subsection}{\numberline {4.3.5}Mesures de sécurité}{21}{subsection.4.3.5}%
+\contentsline {section}{\numberline {4.4}Implémentation du système d'enchères}{21}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Création et enregistrement}{21}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Traitement des offres}{22}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Remboursement des participants}{22}{subsection.4.4.3}%
+\contentsline {subsection}{\numberline {4.4.4}Clôture et règlement}{22}{subsection.4.4.4}%
+\contentsline {subsection}{\numberline {4.4.5}Principales fonctions}{22}{subsection.4.4.5}%
+\contentsline {section}{\numberline {4.5}Intégration du stockage IPFS}{23}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Processus d'enregistrement des oeuvres}{23}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}Principales fonctions du service}{23}{subsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.5.3}Communication avec le noeud IPFS}{23}{subsection.4.5.3}%
+\contentsline {section}{\numberline {4.6}Développement de l'interface utilisateur}{24}{section.4.6}%
+\contentsline {subsection}{\numberline {4.6.1}Interface de consultation des NFT}{24}{subsection.4.6.1}%
+\contentsline {subsection}{\numberline {4.6.2}Interface de création des NFT}{24}{subsection.4.6.2}%
+\contentsline {subsection}{\numberline {4.6.3}Interface de consultation détaillée}{25}{subsection.4.6.3}%
+\contentsline {subsection}{\numberline {4.6.4}Interface de gestion de la collection}{26}{subsection.4.6.4}%
+\contentsline {subsection}{\numberline {4.6.5}Architecture logicielle du frontend}{27}{subsection.4.6.5}%
+\contentsline {chapter}{\numberline {5}Tests, validation et résultats}{28}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Stratégie de validation}{28}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Tests unitaires du contrat ArtNFT}{28}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Tests unitaires de la vente à prix fixe}{29}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Validation du mécanisme de royalties}{30}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Analyse des résultats}{31}{subsection.5.3.2}%
+\contentsline {section}{\numberline {5.4}Tests unitaires du système d'enchères}{31}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Validation des contraintes temporelles}{32}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}Validation des royalties}{32}{subsection.5.4.2}%
+\contentsline {subsection}{\numberline {5.4.3}Analyse des résultats}{33}{subsection.5.4.3}%
+\contentsline {section}{\numberline {5.5}Validation des contraintes de sécurité}{33}{section.5.5}%
+\contentsline {subsection}{\numberline {5.5.1}Scénarios complémentaires}{34}{subsection.5.5.1}%
+\contentsline {subsection}{\numberline {5.5.2}Cohérence des opérations}{34}{subsection.5.5.2}%
+\contentsline {subsection}{\numberline {5.5.3}Bilan de la validation unitaire}{35}{subsection.5.5.3}%
+\contentsline {section}{\numberline {5.6}Validation du stockage IPFS}{36}{section.5.6}%
+\contentsline {subsection}{\numberline {5.6.1}Analyse des résultats}{37}{subsection.5.6.1}%
+\contentsline {chapter}{\numberline {6}Limites et perspectives}{38}{chapter.6}%
+\contentsline {chapter}{Conclusion générale}{39}{chapter*.32}%
+\contentsline {chapter}{Bibliographie}{40}{chapter*.33}%
