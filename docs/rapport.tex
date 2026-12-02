@@ -1,0 +1,813 @@
+\documentclass[a4paper,12pt]{report}
+
+% ==========================================
+% PACKAGES
+% ==========================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+% ==========================================
+% CONFIGURATION
+% ==========================================
+
+\geometry{margin=2.5cm}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlength{\headheight}{15pt}
+
+\emergencystretch=4em
+
+\definecolor{primary}{HTML}{5736A3}
+\definecolor{secondary}{HTML}{333333}
+
+\titleformat{\chapter}[display]
+    {\normalfont\huge\bfseries\color{primary}}
+    {\chaptertitlename\ \thechapter}
+    {15pt}
+    {\Huge}
+
+\titleformat{\section}
+    {\normalfont\Large\bfseries\color{primary}}
+    {\thesection}{1em}{}
+
+\titleformat{\subsection}
+    {\normalfont\large\bfseries\color{secondary}}
+    {\thesubsection}{1em}{}
+
+\captionsetup{
+    font=small,
+    labelfont=bf
+}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=primary,
+    citecolor=primary
+}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!6},
+    frame=single,
+    breaklines=true,
+    columns=fullflexible
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{ArtChain}
+\fancyhead[R]{Fondamentaux de la Blockchain}
+\fancyfoot[C]{\thepage}
+
+% ==========================================
+% INFORMATIONS
+% ==========================================
+
+\newcommand{\titre}{
+    Conception et développement d'une
+    place de marché NFT décentralisée
+    avec gestion automatisée des droits d'auteur
+}
+
+\newcommand{\enseignant}{Pr. Imad Sassi}
+
+\newcommand{\eleves}{
+    Jadli Said\\
+    Qassiri Adnane\\
+    Nadi Yasser
+}
+
+% ==========================================
+% COMMANDE POUR LES FIGURES
+% ==========================================
+
+\newcommand{\preuve}[2]{
+    \begin{figure}[H]
+        \centering
+
+        \IfFileExists{images/#1}{
+            \includegraphics[
+                width=0.95\textwidth,
+                height=0.42\textheight,
+                keepaspectratio
+            ]{images/#1}
+        }{
+            \fbox{
+                \parbox{0.85\textwidth}{
+                    \centering
+                    \vspace{0.8cm}
+                    Figure à ajouter :\\
+                    \texttt{\detokenize{#1}}
+                    \vspace{0.8cm}
+                }
+            }
+        }
+
+        \caption{#2}
+    \end{figure}
+}
+
+\begin{document}
+
+% ==========================================
+% PAGE DE GARDE
+% ==========================================
+
+\begin{titlepage}
+    \centering
+
+    \IfFileExists{logos/logo-ensa-long.png}{
+        \includegraphics[width=0.8\textwidth]
+        {logos/logo-ensa-long.png}
+    }{
+        {\Large Université Abdelmalek Essaâdi\par}
+        \vspace{0.2cm}
+        {\large ENSA Tétouan\par}
+    }
+
+    \vspace{1.5cm}
+
+    {\LARGE\textsc{Rapport du projet final}\par}
+
+    \vspace{1.5cm}
+
+    \hrule
+    \vspace{0.6cm}
+
+    {\LARGE\bfseries \titre\par}
+
+    \vspace{0.5cm}
+
+    {\Large ERC-721, EIP-2981 et IPFS\par}
+
+    \vspace{0.6cm}
+    \hrule
+
+    \vspace{0.8cm}
+
+    {\Huge\bfseries\color{primary} ArtChain\par}
+
+    \vspace{1cm}
+
+    {\Large Module : Fondamentaux de la Blockchain\par}
+
+    \vspace{0.3cm}
+
+    {\large Data Science, Big Data
+    et Intelligence Artificielle\par}
+
+    \vspace{1.5cm}
+
+    \begin{minipage}{0.48\textwidth}
+        \raggedright
+        \large
+
+        \textbf{Réalisé par :}\\[0.3cm]
+        \eleves
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.42\textwidth}
+        \raggedleft
+        \large
+
+        \textbf{Encadré par :}\\[0.3cm]
+        \enseignant
+    \end{minipage}
+
+    \vfill
+
+    {\Large Année universitaire 2026--2027\par}
+
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\listoffigures
+\clearpage
+
+% ==========================================
+% INTRODUCTION GENERALE
+% ==========================================
+
+\chapter*{Introduction générale}
+
+\addcontentsline{toc}{chapter}
+{Introduction générale}
+
+La technologie blockchain représente une nouvelle
+approche de gestion des transactions et des actifs
+numériques. Elle permet de conserver des informations
+dans un registre distribué et d'automatiser certaines
+opérations à l'aide de contrats intelligents.
+
+Dans le domaine de l'art numérique, les jetons non
+fongibles, ou NFT, permettent de représenter des
+actifs numériques uniques et d'enregistrer leurs
+transferts de propriété sur la blockchain.
+
+Cependant, les plateformes traditionnelles de
+commercialisation de ces actifs présentent plusieurs
+limites, notamment leur dépendance à des intermédiaires
+centralisés et l'absence de garantie concernant la
+rémunération des artistes lors des reventes.
+
+Dans ce contexte, notre projet, nommé ArtChain,
+vise à concevoir et développer une place de marché
+NFT décentralisée reposant sur Ethereum, intégrant
+un mécanisme de vente à prix fixe, un système
+d'enchères chronométrées et une gestion automatisée
+des royalties.
+
+L'approche retenue repose sur les standards ERC-721
+et EIP-2981, ainsi que sur IPFS pour le stockage des
+œuvres numériques et de leurs métadonnées.
+
+Le présent rapport expose le contexte du projet,
+les concepts technologiques mobilisés, l'architecture
+proposée, les choix d'implémentation et la démarche
+de validation de la solution.
+
+% ==========================================
+% CHAPITRE 1
+% ==========================================
+
+\chapter{Contexte et analyse du projet}
+
+\section{Contexte général}
+
+La commercialisation des œuvres numériques repose
+généralement sur des plateformes centralisées qui
+assurent la gestion des utilisateurs, des transactions
+et des paiements.
+
+L'utilisation de la blockchain permet d'envisager
+une architecture différente, dans laquelle les règles
+de transfert et de rémunération sont exécutées par
+des contrats intelligents.
+
+\section{Problématique}
+
+Les artistes numériques ne disposent pas toujours
+d'un mécanisme transparent leur permettant de
+recevoir une rémunération lors des reventes
+successives de leurs créations.
+
+La problématique principale de notre projet est
+donc la suivante :
+
+\begin{quote}
+\textit{Comment concevoir une place de marché NFT
+décentralisée permettant de garantir la traçabilité
+des transferts de propriété et d'automatiser la
+rémunération des créateurs lors des reventes
+effectuées sur la plateforme ?}
+\end{quote}
+
+\section{Solution proposée}
+
+ArtChain est une application décentralisée permettant
+aux utilisateurs de créer des NFT associés à des
+œuvres numériques, de consulter les actifs
+disponibles et d'effectuer des transactions de
+vente ou d'enchères.
+
+Les opérations liées à la propriété et aux
+transactions sont prises en charge par des contrats
+intelligents Ethereum.
+
+Les fichiers numériques et leurs métadonnées sont
+destinés à être conservés sur IPFS.
+
+\section{Objectifs du projet}
+
+Les objectifs principaux sont les suivants :
+
+\begin{itemize}
+    \item Création de NFT conformes au standard ERC-721.
+
+    \item Stockage distribué des œuvres et de leurs
+    métadonnées avec IPFS.
+
+    \item Mise en vente de NFT à prix fixe.
+
+    \item Gestion des enchères chronométrées.
+
+    \item Distribution automatisée des royalties
+    conformément au standard EIP-2981.
+
+    \item Intégration d'un portefeuille Web3.
+
+    \item Développement d'une interface web moderne
+    permettant d'accéder aux fonctionnalités du système.
+\end{itemize}
+
+\section{Analyse des besoins}
+
+\subsection{Besoins fonctionnels}
+
+\begin{table}[H]
+    \centering
+    \caption{Principaux besoins fonctionnels}
+
+    \begin{tabularx}{\textwidth}{lX}
+        \toprule
+
+        \textbf{Fonctionnalité}
+        & \textbf{Description}\\
+
+        \midrule
+
+        Connexion &
+        Identification par un portefeuille Web3.\\
+
+        Création de NFT &
+        Association d'une œuvre numérique à un
+        jeton ERC-721.\\
+
+        Consultation &
+        Visualisation des NFT et de leurs informations.\\
+
+        Vente à prix fixe &
+        Mise en vente et acquisition d'un NFT
+        à un prix défini.\\
+
+        Enchères &
+        Soumission d'offres pendant une durée limitée.\\
+
+        Royalties &
+        Rémunération automatique du créateur
+        lors des reventes sur ArtChain.\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Besoins non fonctionnels}
+
+La solution doit respecter plusieurs exigences
+relatives à sa qualité et à son fonctionnement :
+
+\begin{itemize}
+    \item Sécurité des opérations et contrôle des
+    autorisations.
+
+    \item Traçabilité des transactions.
+
+    \item Intégrité des références aux métadonnées.
+
+    \item Simplicité et ergonomie de l'interface.
+
+    \item Modularité et maintenabilité du code.
+\end{itemize}
+
+% ==========================================
+% CHAPITRE 2
+% ==========================================
+
+\chapter{Fondements théoriques et technologiques}
+
+\section{Blockchain Ethereum}
+
+Ethereum est une infrastructure blockchain permettant
+le déploiement et l'exécution de programmes appelés
+contrats intelligents.
+
+Elle fournit un environnement d'exécution nommé
+Ethereum Virtual Machine (EVM), chargé d'interpréter
+le bytecode des contrats.
+
+Dans ArtChain, Ethereum constitue le registre des
+propriétaires des NFT et le support d'exécution de
+la logique transactionnelle.
+
+\section{Contrats intelligents}
+
+Un contrat intelligent est un programme déployé
+sur une blockchain qui permet d'exécuter des
+opérations conformément à des règles prédéfinies.
+
+Dans notre projet, les contrats intelligents
+assurent la gestion des NFT, des transferts,
+des ventes et des redevances.
+
+Le langage Solidity est utilisé pour définir
+cette logique métier.
+
+\section{NFT et standard ERC-721}
+
+Un NFT est un jeton non fongible possédant un
+identifiant unique au sein d'un contrat.
+
+Contrairement aux jetons fongibles, les NFT ne sont
+pas nécessairement interchangeables puisqu'ils
+peuvent représenter des actifs différents.
+
+Le standard ERC-721 définit une interface commune
+permettant notamment de consulter les propriétaires,
+de transférer les jetons et de gérer les autorisations
+associées \cite{erc721}.
+
+Dans ArtChain, chaque NFT est associé à une
+œuvre numérique à travers une référence vers
+ses métadonnées.
+
+\section{Gestion des royalties : EIP-2981}
+
+Le standard EIP-2981 définit un mécanisme permettant
+d'obtenir les informations nécessaires au calcul
+des redevances associées à la vente d'un NFT
+\cite{eip2981}.
+
+Il fournit notamment la fonction
+\texttt{royaltyInfo}, qui retourne l'adresse du
+bénéficiaire ainsi que le montant de la redevance
+en fonction du prix de vente.
+
+Les taux sont exprimés en points de base
+(Basis Points ou BPS) dans l'implémentation retenue.
+
+\[
+R = \frac{P \times BPS}{10000}
+\]
+
+où :
+
+\begin{itemize}
+    \item $R$ représente le montant de la redevance ;
+    \item $P$ représente le prix de vente ;
+    \item $BPS$ représente le taux de royalties.
+\end{itemize}
+
+Par exemple, un taux de 1000 BPS correspond
+à une redevance de 10\%.
+
+EIP-2981 ne déclenche pas directement les paiements.
+La distribution effective des redevances doit être
+assurée par le contrat intelligent de la marketplace.
+
+% La section IPFS sera complétée en partie 6.
+
+% ==========================================
+% CHAPITRE 3
+% ==========================================
+
+\chapter{Conception et architecture}
+
+\section{Architecture globale}
+
+L'architecture proposée repose sur la séparation
+de la couche de présentation, de la logique métier
+et du stockage des fichiers.
+
+L'interface utilisateur est développée avec React.js.
+La bibliothèque Ethers.js assure la communication
+avec les contrats intelligents Ethereum.
+
+Les données transactionnelles sont enregistrées
+sur la blockchain, tandis que les fichiers numériques
+sont destinés à être conservés sur IPFS.
+
+\preuve{architecture_globale.png}
+{Architecture globale de la solution ArtChain}
+
+\section{Conception des contrats intelligents}
+
+La logique métier est répartie entre deux contrats
+intelligents :
+
+\begin{itemize}
+    \item \textbf{ArtNFT :} responsable de la création
+    des NFT, de la gestion de leur propriété et de
+    l'enregistrement des informations de royalties.
+
+    \item \textbf{Marketplace :} responsable de la
+    mise en vente, des achats, des enchères et de
+    la distribution des redevances.
+\end{itemize}
+
+Cette séparation permet de distinguer la gestion
+des actifs numériques de la logique commerciale
+et facilite les tests de chaque composant.
+
+\subsection{Conception du contrat ArtNFT}
+
+Le contrat ArtNFT repose sur l'héritage des
+composants \texttt{ERC721URIStorage} et
+\texttt{ERC2981} de la bibliothèque OpenZeppelin.
+
+Le premier composant permet la gestion des NFT
+et de leurs références de métadonnées. Le second
+assure la gestion des informations relatives
+aux royalties.
+
+Chaque jeton possède un identifiant unique,
+une adresse de créateur, un propriétaire actuel,
+une référence de métadonnées et un taux de royalties.
+
+L'adresse du créateur est conservée indépendamment
+de celle du propriétaire afin de maintenir
+l'identification du bénéficiaire initial après
+un transfert.
+
+% La conception de Marketplace sera ajoutée
+% dans les parties 3 et 4.
+
+% ==========================================
+% CHAPITRE 4
+% ==========================================
+
+\chapter{Réalisation et implémentation}
+
+\section{Environnement et choix technologiques}
+
+L'environnement technique a été choisi afin de
+réduire la complexité du développement et de
+faciliter les interactions entre les différents
+composants de la solution.
+
+\begin{table}[H]
+    \centering
+    \caption{Technologies retenues pour ArtChain}
+
+    \begin{tabularx}{\textwidth}{lX}
+        \toprule
+
+        \textbf{Technologie}
+        & \textbf{Utilisation}\\
+
+        \midrule
+
+        Solidity &
+        Développement des contrats intelligents.\\
+
+        Hardhat &
+        Compilation, déploiement et tests locaux.\\
+
+        OpenZeppelin &
+        Réutilisation des standards Ethereum.\\
+
+        IPFS Kubo &
+        Stockage distribué des fichiers.\\
+
+        Ethers.js &
+        Communication avec la blockchain.\\
+
+        MetaMask &
+        Interaction avec les comptes Ethereum de test.\\
+
+        React.js &
+        Développement de l'interface utilisateur.\\
+
+        Vite &
+        Environnement de développement frontend.\\
+
+        Tailwind CSS &
+        Conception graphique de l'interface.\\
+
+        Git &
+        Gestion des versions du projet.\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Le choix de Hardhat permet de disposer d'un
+environnement Ethereum local adapté au développement
+et à la validation des contrats intelligents,
+sans mobiliser de ressources financières réelles.
+
+OpenZeppelin fournit des implémentations
+réutilisables des standards ERC-721 et ERC-2981,
+ce qui limite la nécessité de réimplémenter leurs
+mécanismes fondamentaux.
+
+\section{Implémentation du contrat ArtNFT}
+
+Le contrat ArtNFT constitue le premier composant
+de la couche blockchain de notre application.
+
+Il est implémenté en Solidity et exploite les
+composants ERC-721 et ERC-2981 d'OpenZeppelin.
+
+\subsection{Création des NFT}
+
+La fonction \texttt{mintNFT} permet de créer un
+nouveau jeton à partir d'une référence de métadonnées
+et d'un taux de royalties.
+
+Chaque création attribue un nouvel identifiant
+au jeton et enregistre l'adresse de l'utilisateur
+comme créateur et propriétaire initial.
+
+La référence des métadonnées est associée au
+jeton à travers le mécanisme \texttt{tokenURI}.
+
+\subsection{Gestion de la propriété}
+
+La gestion des propriétaires repose sur les
+fonctions héritées du standard ERC-721.
+
+Une structure de données complémentaire permet
+de conserver l'adresse du créateur initial
+indépendamment des transferts successifs de
+propriété.
+
+\subsection{Gestion des royalties}
+
+Le taux de royalties est enregistré lors de la
+création du NFT grâce à la fonction interne
+\texttt{\_setTokenRoyalty}.
+
+Pour simplifier le prototype, le taux maximal
+autorisé est fixé à 10\%.
+
+Cette valeur constitue une règle métier propre
+à ArtChain et non une contrainte imposée par
+le standard EIP-2981.
+
+\subsection{Principales fonctions}
+
+\begin{table}[H]
+    \centering
+    \caption{Fonctions principales du contrat ArtNFT}
+
+    \begin{tabularx}{\textwidth}{lX}
+        \toprule
+
+        \textbf{Fonction}
+        & \textbf{Responsabilité}\\
+
+        \midrule
+
+        \texttt{mintNFT} &
+        Création d'un NFT et configuration des royalties.\\
+
+        \texttt{getCreator} &
+        Consultation du créateur initial.\\
+
+        \texttt{ownerOf} &
+        Consultation du propriétaire actuel.\\
+
+        \texttt{tokenURI} &
+        Consultation de la référence des métadonnées.\\
+
+        \texttt{royaltyInfo} &
+        Calcul du montant de la redevance.\\
+
+        \texttt{supportsInterface} &
+        Vérification de la compatibilité avec
+        les interfaces standardisées.\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% Les sections suivantes seront ajoutées
+% progressivement dans les parties 3 à 8.
+
+% ==========================================
+% CHAPITRE 5
+% ==========================================
+
+\chapter{Tests, validation et résultats}
+
+\section{Stratégie de validation}
+
+La validation de la solution repose sur deux
+niveaux complémentaires :
+
+\begin{itemize}
+    \item Des tests unitaires permettant de vérifier
+    individuellement les fonctions des contrats
+    intelligents.
+
+    \item Des tests fonctionnels permettant de vérifier
+    les interactions entre l'interface utilisateur,
+    les contrats intelligents et le stockage IPFS.
+\end{itemize}
+
+\section{Tests unitaires du contrat ArtNFT}
+
+Les tests du contrat ArtNFT visent à vérifier
+la conformité de son comportement aux besoins
+fonctionnels de la plateforme.
+
+\begin{table}[H]
+    \centering
+
+    \caption{Scénarios de validation du contrat ArtNFT}
+
+    \begin{tabularx}{\textwidth}{XX}
+        \toprule
+
+        \textbf{Scénario}
+        & \textbf{Résultat attendu}\\
+
+        \midrule
+
+        Identification du contrat &
+        Nom et symbole corrects.\\
+
+        Création d'un NFT &
+        Attribution du jeton au créateur.\\
+
+        Métadonnées &
+        Conservation de la référence URI.\\
+
+        Identifiants &
+        Identifiants distincts pour chaque jeton.\\
+
+        Calcul des royalties &
+        Montant et bénéficiaire corrects.\\
+
+        Transfert de propriété &
+        Conservation du créateur initial.\\
+
+        Taux supérieur à 10\% &
+        Rejet de la création.\\
+
+        URI vide &
+        Rejet de la création.\\
+
+        Compatibilité des interfaces &
+        Support ERC-721 et ERC-2981.\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\preuve{03_nft_tests.png}
+{Résultats des tests unitaires du contrat ArtNFT}
+
+% Ajouter l'analyse des résultats après
+% exécution effective des tests.
+
+% ==========================================
+% CHAPITRE 6
+% ==========================================
+
+\chapter{Limites et perspectives}
+
+% A compléter en fin de projet.
+
+% ==========================================
+% CONCLUSION
+% ==========================================
+
+\chapter*{Conclusion générale}
+
+\addcontentsline{toc}{chapter}
+{Conclusion générale}
+
+% A compléter après validation de la solution.
+
+% ==========================================
+% BIBLIOGRAPHIE
+% ==========================================
+
+\begin{thebibliography}{9}
+
+\addcontentsline{toc}{chapter}{Bibliographie}
+
+\bibitem{erc721}
+Ethereum Improvement Proposals,
+\textit{ERC-721: Non-Fungible Token Standard}.
+\url{https://eips.ethereum.org/EIPS/eip-721}
+
+\bibitem{eip2981}
+Ethereum Improvement Proposals,
+\textit{ERC-2981: NFT Royalty Standard}.
+\url{https://eips.ethereum.org/EIPS/eip-2981}
+
+\bibitem{openzeppelin}
+OpenZeppelin,
+\textit{Contracts Documentation}.
+\url{https://docs.openzeppelin.com/contracts/5.x/}
+
+\bibitem{hardhat}
+Hardhat,
+\textit{Documentation officielle}.
+\url{https://hardhat.org/docs}
+
+\end{thebibliography}
+ 
+\end{document}
