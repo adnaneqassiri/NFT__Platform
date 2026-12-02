@@ -531,6 +531,165 @@ un transfert.
 % La conception de Marketplace sera ajoutée
 % dans les parties 3 et 4.
 
+\subsection{Conception du contrat Marketplace}
+
+Le contrat Marketplace constitue le composant
+responsable de la logique commerciale de la
+plateforme ArtChain.
+
+Il interagit directement avec le contrat ArtNFT
+afin de gérer les transferts de propriété et
+d'obtenir les informations relatives aux royalties.
+
+Cette séparation permet de conserver une distinction
+entre la gestion des actifs numériques et les
+mécanismes de commercialisation.
+
+\subsubsection{Modélisation des mises en vente}
+
+Chaque mise en vente est représentée par une
+structure de données nommée \texttt{Listing},
+associée à l'identifiant du NFT.
+
+\begin{table}[H]
+    \centering
+    \caption{Structure de données d'une mise en vente}
+
+    \begin{tabularx}{\textwidth}{llX}
+        \toprule
+
+        \textbf{Attribut}
+        & \textbf{Type}
+        & \textbf{Description}\\
+
+        \midrule
+
+        \texttt{seller} &
+        \texttt{address} &
+        Adresse du vendeur.\\
+
+        \texttt{price} &
+        \texttt{uint256} &
+        Prix de vente exprimé en wei.\\
+
+        \texttt{active} &
+        \texttt{bool} &
+        Indique si l'annonce est active.\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsubsection{Mécanisme de conservation temporaire}
+
+La solution adopte un mécanisme de conservation
+temporaire des NFT, appelé \textit{escrow}.
+
+Lorsqu'un propriétaire met son NFT en vente,
+il autorise le contrat Marketplace à effectuer
+son transfert. Le NFT est ensuite conservé par
+le contrat jusqu'à la réalisation de la vente
+ou l'annulation de l'annonce.
+
+Ce mécanisme permet d'éviter qu'un NFT faisant
+l'objet d'une mise en vente active soit transféré
+indépendamment de la marketplace par son vendeur.
+
+\section{Processus de vente à prix fixe}
+
+Le processus de vente à prix fixe repose sur
+les étapes suivantes :
+
+\begin{enumerate}
+    \item Le propriétaire autorise le contrat
+    Marketplace à transférer son NFT.
+
+    \item Il définit le prix de vente et soumet
+    une demande de mise en vente.
+
+    \item Le contrat enregistre l'annonce et
+    conserve temporairement le NFT.
+
+    \item Un acheteur soumet une transaction
+    correspondant au prix défini.
+
+    \item Le contrat vérifie la validité de
+    la transaction et désactive l'annonce.
+
+    \item Le NFT est transféré à l'acheteur
+    et le paiement est réparti conformément
+    aux règles de royalties.
+\end{enumerate}
+
+Le vendeur conserve également la possibilité
+d'annuler son annonce avant l'acquisition du NFT.
+Dans ce cas, le contrat restitue le jeton à son
+propriétaire initial de la mise en vente.
+
+\subsection{Distribution automatique des royalties}
+
+Lors d'une vente, le contrat Marketplace interroge
+la fonction \texttt{royaltyInfo} du contrat ArtNFT
+afin d'obtenir l'adresse du bénéficiaire et le
+montant de la redevance.
+
+Lorsque le vendeur est différent du bénéficiaire,
+le montant reçu est réparti entre le vendeur et
+le créateur original.
+
+Soit $P$ le prix de vente et $r$ le taux de
+royalties exprimé sous forme décimale.
+
+Le montant attribué au créateur est donné par :
+
+\[
+M_c = P \times r
+\]
+
+Le montant attribué au vendeur est :
+
+\[
+M_v = P - M_c
+\]
+
+Lorsque le vendeur est également le créateur,
+la totalité du paiement lui est attribuée,
+sans effectuer de répartition distincte.
+
+\begin{table}[H]
+    \centering
+    \caption{Exemple de distribution des royalties
+    lors d'une revente simulée}
+
+    \begin{tabularx}{\textwidth}{Xr}
+        \toprule
+
+        \textbf{Paramètre} & \textbf{Valeur}\\
+
+        \midrule
+
+        Prix de revente & 2 ETH fictifs\\
+
+        Taux de royalties & 10\%\\
+
+        Montant attribué au créateur & 0,2 ETH\\
+
+        Montant attribué au vendeur & 1,8 ETH\\
+
+        Commission de la plateforme & 0 ETH\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+La distribution est effectuée au cours de la
+même transaction que le transfert de propriété.
+
+Cette approche vise à garantir la cohérence
+entre le transfert du NFT et le règlement de
+la vente au sein de la plateforme ArtChain.
+
+
 % ==========================================
 % CHAPITRE 4
 % ==========================================
@@ -684,6 +843,142 @@ le standard EIP-2981.
 % Les sections suivantes seront ajoutées
 % progressivement dans les parties 3 à 8.
 
+
+\section{Implémentation du contrat Marketplace}
+
+Le contrat Marketplace est développé en Solidity
+et constitue le deuxième composant principal de
+la couche blockchain de notre application.
+
+Son constructeur reçoit l'adresse du contrat
+ArtNFT, ce qui lui permet d'accéder aux fonctions
+de gestion des NFT et des royalties.
+
+\subsection{Gestion des annonces}
+
+Les annonces sont enregistrées dans une structure
+de type \texttt{mapping}, associant chaque identifiant
+de NFT à une structure \texttt{Listing}.
+
+La fonction \texttt{listNFT} permet de créer
+une annonce après avoir vérifié la propriété
+du jeton, la validité du prix et l'autorisation
+de transfert accordée au contrat Marketplace.
+
+L'annulation d'une annonce est assurée par la
+fonction \texttt{cancelListing}. Cette opération
+est réservée au vendeur et entraîne la restitution
+du NFT conservé par le contrat.
+
+\subsection{Acquisition des NFT}
+
+La fonction \texttt{buyNFT} permet de réaliser
+l'acquisition d'un NFT disponible à prix fixe.
+
+Elle vérifie que l'annonce est active, que
+l'acheteur est différent du vendeur et que
+le montant transmis correspond au prix défini.
+
+Après validation de ces conditions, l'annonce
+est supprimée et le processus de transfert et
+de distribution du paiement est exécuté.
+
+\subsection{Implémentation des royalties}
+
+La logique de distribution des paiements est
+centralisée dans une fonction interne nommée
+\texttt{\_settleSale}.
+
+Cette fonction assure trois responsabilités :
+
+\begin{itemize}
+    \item Calculer le montant des royalties à
+    partir des informations fournies par le
+    contrat ArtNFT.
+
+    \item Transférer le NFT à son nouveau
+    propriétaire.
+
+    \item Distribuer le paiement entre le
+    vendeur et le bénéficiaire des royalties.
+\end{itemize}
+
+La centralisation de cette logique permet sa
+réutilisation dans le mécanisme d'enchères,
+sans duplication du code.
+
+Les transactions du prototype sont réalisées
+exclusivement dans un environnement Ethereum
+local avec des fonds fictifs.
+
+\subsection{Principales fonctions du contrat}
+
+\begin{table}[H]
+    \centering
+    \caption{Fonctions principales du contrat Marketplace}
+
+    \begin{tabularx}{\textwidth}{lX}
+        \toprule
+
+        \textbf{Fonction}
+        & \textbf{Responsabilité}\\
+
+        \midrule
+
+        \texttt{listNFT} &
+        Création d'une annonce et transfert du
+        NFT vers le contrat Marketplace.\\
+
+        \texttt{buyNFT} &
+        Acquisition d'un NFT à prix fixe.\\
+
+        \texttt{cancelListing} &
+        Annulation d'une annonce et restitution
+        du NFT.\\
+
+        \texttt{\_settleSale} &
+        Transfert de propriété et distribution
+        du paiement.\\
+
+        \texttt{listings} &
+        Consultation des informations relatives
+        à une annonce.\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Mesures de sécurité}
+
+Plusieurs mécanismes ont été intégrés afin de
+limiter les opérations non autorisées et les
+incohérences transactionnelles.
+
+Le contrat utilise le composant
+\texttt{ReentrancyGuard} de la bibliothèque
+OpenZeppelin \cite{openzeppelin}, afin de
+protéger les fonctions transactionnelles contre
+les appels réentrants.
+
+Les fonctions respectent également le principe
+\textit{Checks-Effects-Interactions}, qui consiste
+à vérifier les conditions d'exécution, mettre
+à jour l'état interne du contrat, puis effectuer
+les interactions externes.
+
+Les annonces sont notamment désactivées avant
+le transfert du NFT et la distribution du
+paiement.
+
+Enfin, des événements Solidity permettent
+d'enregistrer les opérations de mise en vente,
+d'acquisition et d'annulation, facilitant ainsi
+la traçabilité des interactions.
+
+Ces mécanismes constituent des protections
+adaptées au prototype, sans remplacer un audit
+de sécurité complet.
+
 % ==========================================
 % CHAPITRE 5
 % ==========================================
@@ -757,6 +1052,114 @@ fonctionnels de la plateforme.
 
 \preuve{03_nft_tests.png}
 {Résultats des tests unitaires du contrat ArtNFT}
+
+\section{Tests unitaires de la vente à prix fixe}
+
+La validation du contrat Marketplace repose
+sur des tests automatisés réalisés avec Hardhat,
+Ethers.js et Mocha.
+
+Les scénarios couvrent les opérations nominales,
+la distribution des royalties et le rejet des
+transactions ne respectant pas les règles
+fonctionnelles de la plateforme.
+
+\begin{table}[H]
+    \centering
+    \caption{Scénarios de validation de la vente à prix fixe}
+
+    \begin{tabularx}{\textwidth}{XX}
+        \toprule
+
+        \textbf{Scénario}
+        & \textbf{Résultat attendu}\\
+
+        \midrule
+
+        Mise en vente &
+        Enregistrement de l'annonce et transfert
+        du NFT vers le contrat.\\
+
+        Vente primaire &
+        Transfert du NFT à l'acheteur et paiement
+        intégral du créateur-vendeur.\\
+
+        Revente secondaire &
+        Distribution correcte des royalties et
+        transfert de propriété.\\
+
+        Annulation &
+        Restitution du NFT au vendeur.\\
+
+        Vendeur non propriétaire &
+        Rejet de la mise en vente.\\
+
+        Absence d'autorisation &
+        Rejet de la mise en vente.\\
+
+        Prix nul &
+        Rejet de l'annonce.\\
+
+        Paiement incorrect &
+        Rejet de la transaction.\\
+
+        Achat de son propre NFT &
+        Rejet de la transaction.\\
+
+        Annulation non autorisée &
+        Rejet de l'opération.\\
+
+        Achat d'un NFT déjà vendu &
+        Rejet de la transaction.\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Validation du mécanisme de royalties}
+
+Le scénario principal de validation met en
+interaction trois comptes Ethereum de développement :
+un artiste et deux acheteurs.
+
+L'artiste crée un NFT associé à un taux de
+royalties de 10\%, puis le met en vente au prix
+de 1 ETH fictif.
+
+Après cette première vente, le nouveau propriétaire
+remet le NFT en vente pour un montant de 2 ETH
+fictifs.
+
+Le test vérifie que le créateur original reçoit
+une redevance de 0,2 ETH, tandis que le vendeur
+reçoit 1,8 ETH.
+
+Il vérifie également que le deuxième acheteur
+devient propriétaire du NFT et que l'adresse
+du créateur initial reste inchangée.
+
+\preuve{04_marketplace_tests.png}
+{Résultats des tests unitaires du contrat Marketplace}
+
+\subsection{Analyse des résultats}
+
+Les onze tests unitaires consacrés à la vente
+à prix fixe ont été exécutés avec succès.
+
+Les résultats obtenus confirment le fonctionnement
+des mécanismes de mise en vente, d'acquisition,
+d'annulation et de distribution des royalties.
+
+Les tests de rejet montrent également que les
+opérations invalides couvertes par les scénarios
+de validation ne peuvent pas être exécutées.
+
+En incluant les neuf tests du contrat ArtNFT,
+la solution dispose à ce stade de vingt tests
+unitaires réussis.
+
+% Ajouter l'analyse des résultats après
+% l'exécution effective des tests.
 
 % Ajouter l'analyse des résultats après
 % exécution effective des tests.

@@ -1,7 +1,7 @@
 # Fdb version 4
-["pdflatex"] 1796245729.17224 "/home/adnane/Desktop/BDIA-3/blockchain/ccf/docs/rapport.tex" "rapport.pdf" "rapport" 1796245730.15882 0
+["pdflatex"] 1796246221.29585 "/home/adnane/Desktop/BDIA-3/blockchain/ccf/docs/rapport.tex" "rapport.pdf" "rapport" 1796246222.383 0
   "/etc/texmf/web2c/texmf.cnf" 1793487229.5949 475 c0e671620eb5563b2130f56340a5fde8 ""
-  "/home/adnane/Desktop/BDIA-3/blockchain/ccf/docs/rapport.tex" 1796245728.02652 20537 18d245ec05abcfe59b4018c010123379 ""
+  "/home/adnane/Desktop/BDIA-3/blockchain/ccf/docs/rapport.tex" 1796246220.07344 31350 e8f2479497391a989dd872d9115621dd ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecrm1200.tfm" 1136768653 3584 f80ddd985bd00e29e9a6047ebd9d4781 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmr12.tfm" 1136768653 1288 655e228510b4c2a1abe905c368440826 ""
@@ -99,6 +99,7 @@
   "/usr/share/texmf/fonts/type1/public/lm/lmbx12.pfb" 1255129361 116908 1fca96723793882c2e0160350c192fc8 ""
   "/usr/share/texmf/fonts/type1/public/lm/lmcsc10.pfb" 1255129361 116427 4a5b1ccaa7cce719091920a86b58608d ""
   "/usr/share/texmf/fonts/type1/public/lm/lmmi12.pfb" 1254269338 30696 2654571912f9cd384da9f7cb8a60c568 ""
+  "/usr/share/texmf/fonts/type1/public/lm/lmmi8.pfb" 1254269338 30635 833ec815d446ec453a4913fc26d24cbc ""
   "/usr/share/texmf/fonts/type1/public/lm/lmr10.pfb" 1255129361 119235 f35b44530a1d90eb90fe15d9cba67ea0 ""
   "/usr/share/texmf/fonts/type1/public/lm/lmr12.pfb" 1255129361 113634 f99c44d58bae0863375faf0e1d74d612 ""
   "/usr/share/texmf/fonts/type1/public/lm/lmr17.pfb" 1255129361 119752 1bd8d06e4079df624bf59ce3ad7c9aa6 ""
@@ -116,13 +117,14 @@
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1793487523 5541477 3118940318599480888143717dd32d64 ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1793487534 3641722 d7c00ed85c559bf9a921171d95192b13 ""
   "images/03_nft_tests.png" 1796245354.63158 142068 5e6f3ea3ccb59191957b7f8db696ca77 ""
+  "images/04_marketplace_tests.png" 1796246002.22453 160009 93e7b929b428d24102e6d46ef4d50de9 ""
   "images/architecture_globale.png" 1796245677.80808 190682 6a262c6ca2b7adb88407059144885b73 ""
   "logos/logo-ensa-long.png" 1794760404 415822 0e0395b1012e09652f3f6b7be7ad4e5f ""
-  "rapport.aux" 1796245730.1096 5801 ef369dc49046f95d222ea2ee386a934c "pdflatex"
-  "rapport.lof" 1796245730.11059 402 06bd1680754bcf2e644d6b82bba337a2 "pdflatex"
-  "rapport.out" 1796245730.1096 5601 7b80f2370801b05868f4faa008962480 "pdflatex"
-  "rapport.tex" 1796245728.02652 20537 18d245ec05abcfe59b4018c010123379 ""
-  "rapport.toc" 1796245730.11059 2657 003c928d442ebff4f3365914dfc210e1 "pdflatex"
+  "rapport.aux" 1796246222.3318 8618 518e7cbff63c0a10a19d6442a62ccf39 "pdflatex"
+  "rapport.lof" 1796246222.3341 538 2c614e03eb6cf6081e9ae7821cb339c7 "pdflatex"
+  "rapport.out" 1796246222.3328 8222 9d02957430e06050c6f38f1d11245068 "pdflatex"
+  "rapport.tex" 1796246220.07344 31350 e8f2479497391a989dd872d9115621dd ""
+  "rapport.toc" 1796246222.3341 4017 770140bb0f48fa216457e0955430253e "pdflatex"
   (generated)
   "rapport.aux"
   "rapport.lof"
