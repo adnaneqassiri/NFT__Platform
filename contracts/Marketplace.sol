@@ -18,6 +18,19 @@ contract Marketplace is ReentrancyGuard {
 
     mapping(uint256 => Listing) public listings;
 
+    struct Auction {
+        address seller;
+        uint256 startingPrice;
+        uint256 highestBid;
+        address highestBidder;
+        uint256 endTime;
+        bool active;
+    }
+
+    mapping(uint256 => Auction) public auctions;
+
+    mapping(address => uint256) public pendingReturns;
+    
     event NFTListed(
         uint256 indexed tokenId,
         address indexed seller,
@@ -35,6 +48,31 @@ contract Marketplace is ReentrancyGuard {
     event ListingCancelled(
         uint256 indexed tokenId,
         address indexed seller
+    );
+
+    event AuctionCreated(
+        uint256 indexed tokenId,
+        address indexed seller,
+        uint256 startingPrice,
+        uint256 endTime
+    );
+
+    event BidPlaced(
+        uint256 indexed tokenId,
+        address indexed bidder,
+        uint256 amount
+    );
+
+    event AuctionEnded(
+        uint256 indexed tokenId,
+        address indexed winner,
+        uint256 finalPrice,
+        uint256 royaltyAmount
+    );
+
+    event RefundWithdrawn(
+        address indexed bidder,
+        uint256 amount
     );
 
     constructor(address nftAddress) {
@@ -224,4 +262,205 @@ contract Marketplace is ReentrancyGuard {
 
         require(success, "Payment failed");
     }
+
+    // ==============================
+    // CREATE AUCTION
+    // ==============================
+
+    function createAuction(
+        uint256 tokenId,
+        uint256 startingPrice,
+        uint256 duration
+    ) external nonReentrant {
+
+        require(
+            startingPrice > 0,
+            "Starting price must be positive"
+        );
+
+        require(
+            duration > 0,
+            "Duration must be positive"
+        );
+
+        require(
+            nft.ownerOf(tokenId) == msg.sender,
+            "Not NFT owner"
+        );
+
+        require(
+            !auctions[tokenId].active,
+            "Auction already active"
+        );
+
+        require(
+            !listings[tokenId].active,
+            "NFT already listed"
+        );
+
+        require(
+            nft.getApproved(tokenId) == address(this)
+            || nft.isApprovedForAll(
+                msg.sender,
+                address(this)
+            ),
+            "Marketplace not approved"
+        );
+
+        uint256 endTime = block.timestamp + duration;
+
+        auctions[tokenId] = Auction({
+            seller: msg.sender,
+            startingPrice: startingPrice,
+            highestBid: 0,
+            highestBidder: address(0),
+            endTime: endTime,
+            active: true
+        });
+
+        nft.transferFrom(
+            msg.sender,
+            address(this),
+            tokenId
+        );
+
+        emit AuctionCreated(
+            tokenId,
+            msg.sender,
+            startingPrice,
+            endTime
+        );
+    }
+
+    // ==============================
+    // PLACE BID
+    // ==============================
+
+    function placeBid(uint256 tokenId)
+        external
+        payable
+        nonReentrant
+    {
+        Auction storage auction = auctions[tokenId];
+
+        require(
+            auction.active,
+            "Auction not active"
+        );
+
+        require(
+            block.timestamp < auction.endTime,
+            "Auction expired"
+        );
+
+        require(
+            msg.sender != auction.seller,
+            "Seller cannot bid"
+        );
+
+        require(
+            msg.value >= auction.startingPrice,
+            "Bid below starting price"
+        );
+
+        require(
+            msg.value > auction.highestBid,
+            "Bid must exceed highest bid"
+        );
+
+        // Credit the previous highest bidder.
+        if (auction.highestBidder != address(0)) {
+            pendingReturns[auction.highestBidder]
+                += auction.highestBid;
+        }
+
+        auction.highestBidder = msg.sender;
+        auction.highestBid = msg.value;
+
+        emit BidPlaced(
+            tokenId,
+            msg.sender,
+            msg.value
+        );
+    }
+
+    // ==============================
+    // WITHDRAW REFUND
+    // ==============================
+
+    function withdrawRefund()
+        external
+        nonReentrant
+    {
+        uint256 amount = pendingReturns[msg.sender];
+
+        require(amount > 0, "No refund available");
+
+        pendingReturns[msg.sender] = 0;
+
+        _sendPayment(msg.sender, amount);
+
+        emit RefundWithdrawn(
+            msg.sender,
+            amount
+        );
+    }
+
+    // ==============================
+    // END AUCTION
+    // ==============================
+
+    function endAuction(uint256 tokenId)
+        external
+        nonReentrant
+    {
+        Auction memory auction = auctions[tokenId];
+
+        require(
+            auction.active,
+            "Auction not active"
+        );
+
+        require(
+            block.timestamp >= auction.endTime,
+            "Auction still running"
+        );
+
+        delete auctions[tokenId];
+
+        // No bids: return NFT to the seller.
+        if (auction.highestBidder == address(0)) {
+
+            nft.safeTransferFrom(
+                address(this),
+                auction.seller,
+                tokenId
+            );
+
+            emit AuctionEnded(
+                tokenId,
+                address(0),
+                0,
+                0
+            );
+
+            return;
+        }
+
+        // Reuse the fixed-price settlement logic.
+        uint256 royaltyAmount = _settleSale(
+            tokenId,
+            auction.seller,
+            auction.highestBidder,
+            auction.highestBid
+        );
+
+        emit AuctionEnded(
+            tokenId,
+            auction.highestBidder,
+            auction.highestBid,
+            royaltyAmount
+        );
+    }
+
 }

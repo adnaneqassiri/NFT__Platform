@@ -244,6 +244,10 @@ INPUT ./images/04_marketplace_tests.png
 INPUT ./images/04_marketplace_tests.png
 INPUT ./images/04_marketplace_tests.png
 INPUT ./images/04_marketplace_tests.png
+INPUT ./images/05_auction_tests.png
+INPUT ./images/05_auction_tests.png
+INPUT ./images/05_auction_tests.png
+INPUT ./images/05_auction_tests.png
 INPUT rapport.aux
 INPUT ./rapport.out
 INPUT ./rapport.out
@@ -255,6 +259,7 @@ INPUT /usr/share/texmf/fonts/type1/public/lm/lmmi8.pfb
 INPUT /usr/share/texmf/fonts/type1/public/lm/lmr10.pfb
 INPUT /usr/share/texmf/fonts/type1/public/lm/lmr12.pfb
 INPUT /usr/share/texmf/fonts/type1/public/lm/lmr17.pfb
+INPUT /usr/share/texmf/fonts/type1/public/lm/lmr8.pfb
 INPUT /usr/share/texmf/fonts/type1/public/lm/lmri12.pfb
 INPUT /usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb
 INPUT /usr/share/texmf/fonts/type1/public/lm/lmtt12.pfb

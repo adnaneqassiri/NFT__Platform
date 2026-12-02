@@ -689,6 +689,164 @@ Cette approche vise à garantir la cohérence
 entre le transfert du NFT et le règlement de
 la vente au sein de la plateforme ArtChain.
 
+\section{Conception du système d'enchères}
+
+En complément de la vente à prix fixe, ArtChain
+intègre un mécanisme d'enchères permettant
+d'attribuer un NFT au participant ayant proposé
+la meilleure offre pendant une durée définie.
+
+Contrairement à une vente directe, le prix final
+est déterminé par les offres successives des
+participants.
+
+\subsection{Modélisation des enchères}
+
+Chaque enchère est représentée par une structure
+de données nommée \texttt{Auction}, associée
+à l'identifiant du NFT concerné.
+
+\begin{table}[H]
+    \centering
+    \caption{Structure de données d'une enchère}
+
+    \begin{tabularx}{\textwidth}{llX}
+        \toprule
+
+        \textbf{Attribut}
+        & \textbf{Type}
+        & \textbf{Description}\\
+
+        \midrule
+
+        \texttt{seller} &
+        \texttt{address} &
+        Adresse du vendeur.\\
+
+        \texttt{startingPrice} &
+        \texttt{uint256} &
+        Prix de départ.\\
+
+        \texttt{highestBid} &
+        \texttt{uint256} &
+        Montant de la meilleure offre.\\
+
+        \texttt{highestBidder} &
+        \texttt{address} &
+        Adresse du meilleur enchérisseur.\\
+
+        \texttt{endTime} &
+        \texttt{uint256} &
+        Date d'expiration de l'enchère.\\
+
+        \texttt{active} &
+        \texttt{bool} &
+        État de l'enchère.\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Le NFT est conservé temporairement par le contrat
+Marketplace pendant toute la durée de l'enchère,
+selon le même principe de conservation temporaire
+que celui utilisé pour les ventes à prix fixe.
+
+\subsection{Cycle de vie d'une enchère}
+
+Le fonctionnement d'une enchère repose sur
+quatre phases principales :
+
+\begin{enumerate}
+    \item \textbf{Création :} le vendeur définit
+    un prix de départ et une durée, puis transfère
+    temporairement le NFT vers le contrat.
+
+    \item \textbf{Soumission des offres :}
+    les participants proposent des montants
+    supérieurs aux offres précédentes.
+
+    \item \textbf{Expiration :}
+    lorsque la date limite est atteinte,
+    les nouvelles offres sont refusées.
+
+    \item \textbf{Clôture :}
+    le NFT est attribué au meilleur enchérisseur
+    et le paiement est réparti entre le vendeur
+    et le bénéficiaire des royalties.
+\end{enumerate}
+
+En l'absence d'offre, la clôture entraîne
+la restitution du NFT au vendeur.
+
+\subsection{Gestion temporelle}
+
+La date de clôture est calculée à partir
+du temps associé au bloc courant et de
+la durée choisie par le vendeur.
+
+\[
+T_{\mathrm{fin}} = T_{\mathrm{creation}} + D
+\]
+
+où :
+
+\begin{itemize}
+    \item $T_{\mathrm{creation}}$ représente
+    l'horodatage du bloc lors de la création ;
+
+    \item $D$ représente la durée de l'enchère
+    exprimée en secondes ;
+
+    \item $T_{\mathrm{fin}}$ représente
+    la date d'expiration.
+\end{itemize}
+
+L'interface utilisateur affichera le temps
+restant à l'aide d'un compte à rebours.
+
+Cependant, la vérification définitive de
+l'expiration est assurée par le contrat
+intelligent, afin de ne pas dépendre uniquement
+de l'horloge du navigateur.
+
+La clôture nécessite l'exécution d'une
+transaction après expiration de l'enchère.
+
+\subsection{Gestion des remboursements}
+
+Lorsqu'une nouvelle offre dépasse la meilleure
+offre précédente, le montant associé à cette
+dernière devient récupérable par son auteur.
+
+La solution adopte un mécanisme de remboursement
+par retrait, appelé \textit{Pull Payment}.
+
+Les montants à restituer sont enregistrés
+dans le contrat, puis récupérés individuellement
+par les participants concernés.
+
+Ce mécanisme permet de dissocier la soumission
+d'une nouvelle offre du remboursement des
+participants précédents et limite les risques
+de blocage du processus d'enchères.
+
+\subsection{Distribution des royalties}
+
+La clôture d'une enchère réutilise le même
+mécanisme de règlement que celui employé
+pour les ventes à prix fixe.
+
+Le montant de la meilleure offre constitue
+le prix final de la vente, à partir duquel
+la redevance est calculée conformément
+aux informations fournies par EIP-2981.
+
+Cette approche garantit l'application de
+la même règle de rémunération aux deux
+modes de commercialisation proposés par
+la plateforme.
+
 
 % ==========================================
 % CHAPITRE 4
@@ -979,6 +1137,124 @@ Ces mécanismes constituent des protections
 adaptées au prototype, sans remplacer un audit
 de sécurité complet.
 
+
+\section{Implémentation du système d'enchères}
+
+Le mécanisme d'enchères a été intégré au contrat
+intelligent Marketplace afin de mutualiser
+les fonctionnalités de transfert des NFT,
+de règlement des ventes et de distribution
+des royalties.
+
+\subsection{Création et enregistrement}
+
+La fonction \texttt{createAuction} permet
+d'initialiser une enchère en précisant
+l'identifiant du NFT, le prix de départ
+et la durée souhaitée.
+
+Le contrat vérifie la propriété du jeton,
+l'autorisation de transfert et la validité
+des paramètres avant de placer le NFT
+en conservation temporaire.
+
+Les informations de l'enchère sont ensuite
+conservées dans une structure de type
+\texttt{mapping}.
+
+\subsection{Traitement des offres}
+
+La fonction \texttt{placeBid} permet
+de soumettre une nouvelle offre.
+
+Elle vérifie que l'enchère est active,
+que la date limite n'est pas dépassée
+et que le montant proposé respecte
+les conditions définies.
+
+Lorsqu'une offre valide est reçue, le contrat
+met à jour l'adresse du meilleur enchérisseur
+ainsi que le montant de la meilleure offre.
+
+Un événement Solidity est émis afin de
+permettre la récupération de ces informations
+par l'interface utilisateur.
+
+\subsection{Remboursement des participants}
+
+Les montants récupérables sont conservés
+dans la structure \texttt{pendingReturns},
+qui associe chaque adresse Ethereum
+à son solde de remboursement.
+
+La fonction \texttt{withdrawRefund} permet
+à un participant de récupérer ce montant.
+
+Le solde est remis à zéro avant l'exécution
+du transfert, conformément au principe
+\textit{Checks-Effects-Interactions}.
+
+Cette opération est également protégée
+contre les appels réentrants.
+
+\subsection{Clôture et règlement}
+
+La fonction \texttt{endAuction} permet
+de finaliser une enchère après expiration.
+
+Si aucune offre n'a été enregistrée,
+le NFT est restitué au vendeur.
+
+Dans le cas contraire, la fonction interne
+\texttt{\_settleSale} est appelée afin de
+transférer le NFT au gagnant et de répartir
+le paiement conformément aux règles
+de royalties.
+
+La réutilisation de cette fonction permet
+de maintenir une logique de règlement
+commune aux ventes directes et aux enchères.
+
+\subsection{Principales fonctions}
+
+\begin{table}[H]
+    \centering
+    \caption{Fonctions de gestion des enchères}
+
+    \begin{tabularx}{\textwidth}{lX}
+        \toprule
+
+        \textbf{Fonction}
+        & \textbf{Responsabilité}\\
+
+        \midrule
+
+        \texttt{createAuction} &
+        Création d'une enchère et conservation
+        temporaire du NFT.\\
+
+        \texttt{placeBid} &
+        Validation et enregistrement
+        d'une nouvelle offre.\\
+
+        \texttt{withdrawRefund} &
+        Récupération des montants remboursables.\\
+
+        \texttt{endAuction} &
+        Clôture, transfert du NFT et
+        distribution du paiement.\\
+
+        \texttt{auctions} &
+        Consultation de l'état d'une enchère.\\
+
+        \texttt{pendingReturns} &
+        Consultation du montant récupérable
+        par un participant.\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
 % ==========================================
 % CHAPITRE 5
 % ==========================================
@@ -1157,6 +1433,134 @@ de validation ne peuvent pas être exécutées.
 En incluant les neuf tests du contrat ArtNFT,
 la solution dispose à ce stade de vingt tests
 unitaires réussis.
+
+
+\section{Tests unitaires du système d'enchères}
+
+La validation du système d'enchères repose
+sur des tests automatisés couvrant la
+création des enchères, la soumission des
+offres, les remboursements, les contraintes
+temporelles et le règlement final.
+
+Afin de vérifier les comportements liés
+à l'expiration, les outils de simulation
+temporelle de Hardhat permettent de faire
+avancer artificiellement le temps de
+la blockchain locale.
+
+\begin{table}[H]
+    \centering
+    \caption{Scénarios de validation des enchères}
+
+    \begin{tabularx}{\textwidth}{XX}
+        \toprule
+
+        \textbf{Scénario}
+        & \textbf{Résultat attendu}\\
+
+        \midrule
+
+        Création d'une enchère &
+        Enregistrement et conservation du NFT.\\
+
+        Absence d'autorisation &
+        Rejet de la création.\\
+
+        Offre valide &
+        Mise à jour du meilleur enchérisseur.\\
+
+        Offre inférieure au prix de départ &
+        Rejet de l'offre.\\
+
+        Offre insuffisante &
+        Rejet de l'offre.\\
+
+        Remboursement &
+        Restitution correcte du montant,
+        sans possibilité de double retrait.\\
+
+        Offre du vendeur &
+        Rejet de l'opération.\\
+
+        Clôture anticipée &
+        Rejet avant expiration.\\
+
+        Offre après expiration &
+        Rejet de la transaction.\\
+
+        Enchère sans participant &
+        Restitution du NFT au vendeur.\\
+
+        Attribution au gagnant &
+        Transfert du NFT au meilleur
+        enchérisseur.\\
+
+        Royalties sur une revente &
+        Distribution correcte des redevances.\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Validation des contraintes temporelles}
+
+Les tests vérifient que la clôture d'une
+enchère ne peut pas être réalisée avant
+la date d'expiration.
+
+Ils vérifient également qu'une nouvelle
+offre ne peut pas être soumise après
+cette date.
+
+Ces contrôles sont effectués directement
+par le contrat intelligent, indépendamment
+de l'interface utilisateur.
+
+\subsection{Validation des royalties}
+
+Un scénario de revente secondaire par
+enchère permet de vérifier la cohérence
+du mécanisme de rémunération des créateurs.
+
+Dans ce scénario, le propriétaire d'un NFT
+acquis lors d'une première vente remet
+celui-ci aux enchères.
+
+Pour une offre finale de 2 ETH fictifs
+et un taux de royalties de 10\%, les
+montants attendus sont respectivement
+de 0,2 ETH pour le créateur original
+et de 1,8 ETH pour le vendeur.
+
+Le test vérifie également le transfert
+de propriété du NFT vers le gagnant.
+
+\preuve{05_auction_tests.png}
+{Résultats des tests unitaires du système d'enchères}
+
+% Ajouter l'analyse après validation effective.
+
+\subsection{Analyse des résultats}
+
+Les douze tests unitaires consacrés au
+système d'enchères ont été exécutés
+avec succès.
+
+Les résultats confirment le fonctionnement
+des mécanismes de soumission des offres,
+de remboursement, de contrôle temporel
+et de clôture des enchères.
+
+La distribution des royalties a également
+été validée lors d'une revente secondaire
+par enchère.
+
+L'exécution de l'ensemble des tests
+confirme l'absence de régression détectée
+par les scénarios précédemment définis.
+La couche blockchain dispose désormais
+de 32 tests unitaires réussis.
 
 % Ajouter l'analyse des résultats après
 % l'exécution effective des tests.
