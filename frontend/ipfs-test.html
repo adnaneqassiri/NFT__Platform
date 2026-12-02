@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0" />
+
+  <title>ArtChain — IPFS Test</title>
+</head>
+
+<body>
+
+  <div id="app"
+       class="min-h-screen bg-zinc-950 text-white p-8">
+
+    <main class="max-w-3xl mx-auto">
+
+      <p class="text-violet-400 text-sm font-semibold">
+        ARTCHAIN / DEVELOPMENT
+      </p>
+
+      <h1 class="text-4xl font-bold mt-3">
+        IPFS Storage Test
+      </h1>
+
+      <p class="text-zinc-400 mt-2 mb-8">
+        Upload artwork and generate NFT metadata.
+      </p>
+
+      <form id="uploadForm"
+            class="bg-zinc-900 border border-zinc-800
+                   rounded-2xl p-6 space-y-5">
+
+        <div>
+          <label class="block mb-2">NFT Name</label>
+
+          <input
+            id="name"
+            required
+            value="Cyber Landscape"
+            class="w-full bg-zinc-950 border
+                   border-zinc-700 rounded-lg p-3"
+          />
+        </div>
+
+        <div>
+          <label class="block mb-2">Description</label>
+
+          <textarea
+            id="description"
+            class="w-full bg-zinc-950 border
+                   border-zinc-700 rounded-lg p-3"
+          >A digital artwork stored on IPFS.</textarea>
+        </div>
+
+        <div>
+          <label class="block mb-2">Artwork</label>
+
+          <input
+            type="file"
+            id="image"
+            accept="image/png,image/jpeg,image/webp"
+            required
+            class="block w-full text-zinc-400"
+          />
+        </div>
+
+        <button
+          id="uploadButton"
+          type="submit"
+          class="w-full bg-violet-600 hover:bg-violet-500
+                 rounded-xl py-3 font-semibold
+                 disabled:opacity-50"
+        >
+          Upload to IPFS
+        </button>
+
+      </form>
+
+      <p id="status" class="mt-5 text-zinc-400"></p>
+
+      <section
+        id="result"
+        class="hidden mt-8 bg-zinc-900 border
+               border-zinc-800 rounded-2xl p-6"
+      >
+
+        <h2 class="text-xl font-semibold text-emerald-400">
+          Upload successful
+        </h2>
+
+        <img
+          id="preview"
+          alt="Uploaded artwork"
+          class="w-full max-h-80 object-contain
+                 rounded-xl mt-5 bg-zinc-950"
+        />
+
+        <p class="text-zinc-400 mt-5">Image CID</p>
+        <p id="imageCID"
+           class="break-all text-sm"></p>
+
+        <p class="text-zinc-400 mt-4">Metadata CID</p>
+        <p id="metadataCID"
+           class="break-all text-sm"></p>
+
+        <p class="text-zinc-400 mt-4">Token URI</p>
+        <p id="metadataURI"
+           class="break-all text-violet-400 text-sm"></p>
+
+        <p class="text-zinc-400 mt-5">Retrieved metadata</p>
+
+        <pre
+          id="metadataJSON"
+          class="bg-zinc-950 rounded-xl p-4 mt-2
+                 overflow-auto text-sm text-emerald-400"
+        ></pre>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script type="module">
+
+    import "/src/index.css";
+
+    import {
+      uploadNFTMetadata,
+      fetchNFTMetadata,
+      ipfsToHttp,
+    } from "/src/services/ipfs.js";
+
+    const form = document.getElementById("uploadForm");
+    const button = document.getElementById("uploadButton");
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      button.disabled = true;
+      result.classList.add("hidden");
+
+      status.textContent = "Uploading to IPFS...";
+
+      try {
+
+        const data = await uploadNFTMetadata({
+          name: document.getElementById("name").value,
+
+          description:
+            document.getElementById("description").value,
+
+          image: document.getElementById("image").files[0],
+        });
+
+        const retrievedMetadata =
+          await fetchNFTMetadata(data.metadataURI);
+
+        document.getElementById("preview").src =
+          ipfsToHttp(retrievedMetadata.image);
+
+        document.getElementById("imageCID").textContent =
+          data.imageCID;
+
+        document.getElementById("metadataCID").textContent =
+          data.metadataCID;
+
+        document.getElementById("metadataURI").textContent =
+          data.metadataURI;
+
+        document.getElementById("metadataJSON").textContent =
+          JSON.stringify(retrievedMetadata, null, 2);
+
+        result.classList.remove("hidden");
+
+        status.textContent =
+          "Image and metadata retrieved successfully from IPFS.";
+
+      } catch (error) {
+
+        status.textContent = error.message;
+
+      } finally {
+
+        button.disabled = false;
+
+      }
+    });
+
+  </script>
+
+</body>
+</html>

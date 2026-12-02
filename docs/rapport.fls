@@ -252,6 +252,14 @@ INPUT ./images/06_all_tests.png
 INPUT ./images/06_all_tests.png
 INPUT ./images/06_all_tests.png
 INPUT ./images/06_all_tests.png
+INPUT ./images/07_ipfs_upload.png
+INPUT ./images/07_ipfs_upload.png
+INPUT ./images/07_ipfs_upload.png
+INPUT ./images/07_ipfs_upload.png
+INPUT ./images/08_ipfs_metadata.png
+INPUT ./images/08_ipfs_metadata.png
+INPUT ./images/08_ipfs_metadata.png
+INPUT ./images/08_ipfs_metadata.png
 INPUT rapport.aux
 INPUT ./rapport.out
 INPUT ./rapport.out

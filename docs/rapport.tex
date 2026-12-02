@@ -463,7 +463,56 @@ Par exemple, un taux de 1000 BPS correspond
 EIP-2981 ne déclenche pas directement les paiements.
 La distribution effective des redevances doit être
 assurée par le contrat intelligent de la marketplace.
+\section{Stockage décentralisé avec IPFS}
 
+IPFS (InterPlanetary File System) est un protocole
+de stockage et de partage de fichiers reposant
+sur un modèle distribué et un mécanisme
+d'adressage par contenu \cite{ipfs}.
+
+Contrairement aux systèmes traditionnels,
+qui identifient une ressource à partir de
+son emplacement, IPFS utilise un identifiant
+de contenu appelé CID (Content Identifier).
+
+Une modification du contenu d'un fichier
+entraîne la génération d'un identifiant différent.
+Ce mécanisme permet de vérifier l'intégrité
+des ressources référencées.
+
+\subsection{Intérêt pour les applications blockchain}
+
+Le stockage direct de fichiers volumineux
+sur Ethereum engendre des coûts importants
+en termes de ressources et de gas.
+
+L'utilisation d'IPFS permet de séparer les
+fichiers numériques des informations
+transactionnelles conservées sur la blockchain.
+
+Dans ArtChain, les images et les métadonnées
+des NFT sont stockées sur IPFS, tandis que
+le contrat intelligent conserve uniquement
+la référence vers les métadonnées.
+
+\subsection{Disponibilité et intégrité des fichiers}
+
+L'intégrité d'un fichier est assurée par
+son adressage par contenu.
+
+Cependant, la présence d'un CID ne garantit
+pas à elle seule la disponibilité permanente
+du fichier correspondant.
+
+Le mécanisme de \textit{pinning} permet
+de conserver les ressources dans le stockage
+d'un noeud IPFS et de les protéger contre
+leur suppression lors des opérations de
+nettoyage automatique.
+
+Pour notre prototype, les fichiers sont
+conservés sur un noeud Kubo local utilisé
+dans un environnement de développement.
 % La section IPFS sera complétée en partie 6.
 
 % ==========================================
@@ -847,6 +896,74 @@ la même règle de rémunération aux deux
 modes de commercialisation proposés par
 la plateforme.
 
+\section{Architecture de stockage des données}
+
+La solution ArtChain adopte une architecture
+hybride combinant le stockage sur la blockchain
+(\textit{on-chain}) et le stockage de fichiers
+hors blockchain (\textit{off-chain}).
+
+\begin{table}[H]
+    \centering
+    \caption{Répartition des données entre Ethereum et IPFS}
+
+    \begin{tabularx}{\textwidth}{XX}
+        \toprule
+
+        \textbf{On-chain : Ethereum}
+        & \textbf{Off-chain : IPFS}\\
+
+        \midrule
+
+        Identifiants des NFT &
+        Images des oeuvres numériques\\
+
+        Adresses des propriétaires &
+        Noms des oeuvres\\
+
+        Adresses des créateurs &
+        Descriptions des oeuvres\\
+
+        Informations de royalties &
+        Métadonnées JSON\\
+
+        Ventes et enchères & \\
+
+        Références des métadonnées & \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Modélisation des métadonnées}
+
+Chaque NFT est associé à un document JSON
+contenant les informations nécessaires à
+la présentation de l'oeuvre numérique.
+
+Ce document contient trois attributs principaux :
+
+\begin{itemize}
+    \item \texttt{name} : nom de l'oeuvre ;
+
+    \item \texttt{description} : description
+    de l'oeuvre ;
+
+    \item \texttt{image} : référence IPFS
+    de l'image associée.
+\end{itemize}
+
+La référence du document JSON constitue
+l'URI enregistrée dans le contrat ArtNFT.
+
+Cette organisation permet de conserver
+un lien entre le jeton enregistré sur
+Ethereum et les ressources numériques
+stockées hors blockchain.
+
+Elle réduit également la quantité de données
+directement enregistrées dans les contrats
+intelligents.
 
 % ==========================================
 % CHAPITRE 4
@@ -1254,6 +1371,98 @@ commune aux ventes directes et aux enchères.
         \bottomrule
     \end{tabularx}
 \end{table}
+
+\section{Intégration du stockage IPFS}
+
+Le stockage des oeuvres numériques repose
+sur Kubo, une implémentation du protocole
+IPFS disposant d'une interface de programmation
+HTTP et d'une passerelle d'accès aux fichiers.
+
+L'interaction avec ce composant est centralisée
+dans un module JavaScript nommé
+\texttt{ipfs.js}.
+
+Cette organisation permet de séparer la gestion
+du stockage de la logique de présentation
+de l'application.
+
+\subsection{Processus d'enregistrement des oeuvres}
+
+Le processus de préparation des données
+d'un NFT comprend quatre opérations :
+
+\begin{enumerate}
+    \item Enregistrement de l'image de
+    l'oeuvre sur IPFS.
+
+    \item Récupération du CID associé
+    à l'image.
+
+    \item Génération et enregistrement
+    du fichier JSON de métadonnées.
+
+    \item Récupération de l'URI des
+    métadonnées destinée au contrat ArtNFT.
+\end{enumerate}
+
+Les fichiers sont conservés localement
+à l'aide du mécanisme de pinning.
+
+\subsection{Principales fonctions du service}
+
+\begin{table}[H]
+    \centering
+    \caption{Fonctions du module de stockage IPFS}
+
+    \begin{tabularx}{\textwidth}{lX}
+        \toprule
+
+        \textbf{Fonction}
+        & \textbf{Responsabilité}\\
+
+        \midrule
+
+        \texttt{uploadToIPFS} &
+        Enregistrement d'un fichier et
+        récupération de son CID.\\
+
+        \texttt{uploadNFTMetadata} &
+        Enregistrement de l'image et
+        génération des métadonnées.\\
+
+        \texttt{ipfsToHttp} &
+        Conversion d'une URI IPFS en
+        adresse HTTP consultable.\\
+
+        \texttt{fetchNFTMetadata} &
+        Récupération du document JSON
+        associé à un NFT.\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Communication avec le noeud IPFS}
+
+La communication avec le noeud Kubo repose
+sur deux interfaces locales complémentaires.
+
+L'API HTTP, accessible sur le port 5001,
+permet l'enregistrement des fichiers.
+
+La passerelle HTTP, accessible sur le
+port 8080, permet la consultation des
+ressources à partir de leurs identifiants.
+
+L'accès à l'API est limité à la machine
+locale et les origines autorisées sont
+définies conformément à la configuration
+de développement.
+
+Cette approche permet de réaliser les
+expérimentations sans recourir à un
+service de stockage externe.
 
 % ==========================================
 % CHAPITRE 5
@@ -1685,6 +1894,77 @@ Toutefois, la réussite des tests ne constitue
 pas une garantie absolue de sécurité et ne
 remplace pas un audit approfondi des contrats
 intelligents.
+
+
+\section{Validation du stockage IPFS}
+
+Une interface de validation indépendante
+a été développée afin de vérifier le
+fonctionnement du module IPFS avant son
+intégration dans l'application finale.
+
+Le scénario consiste à enregistrer une
+image, générer ses métadonnées, puis
+récupérer les deux ressources à partir
+de leurs identifiants de contenu.
+
+\begin{table}[H]
+    \centering
+    \caption{Scénarios de validation du stockage IPFS}
+
+    \begin{tabularx}{\textwidth}{XX}
+        \toprule
+
+        \textbf{Scénario}
+        & \textbf{Résultat attendu}\\
+
+        \midrule
+
+        Enregistrement d'une image &
+        Génération d'un CID.\\
+
+        Enregistrement des métadonnées &
+        Génération d'une URI IPFS.\\
+
+        Consultation de l'image &
+        Affichage correct de la ressource.\\
+
+        Consultation des métadonnées &
+        Récupération du document JSON.\\
+
+        Conservation locale &
+        Présence des fichiers dans la liste
+        des ressources épinglées.\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\preuve{07_ipfs_upload.png}
+{Validation de l'enregistrement des oeuvres sur IPFS}
+
+\preuve{08_ipfs_metadata.png}
+{Consultation des métadonnées JSON stockées sur IPFS}
+
+\subsection{Analyse des résultats}
+
+Les expérimentations réalisées ont permis
+de vérifier l'enregistrement et la récupération
+des images et de leurs métadonnées sur IPFS.
+
+Les identifiants générés permettent de
+référencer les ressources indépendamment
+de leur emplacement initial.
+
+Le mécanisme de stockage hors blockchain
+est ainsi validé dans l'environnement local.
+
+L'intégration de ce module avec le contrat
+ArtNFT sera réalisée lors de la connexion
+des différents composants de l'application.
+
+% Ajouter l'analyse après validation effective.
+
 % Ajouter le bilan chiffré après validation
 % effective de tous les tests.
 
@@ -1740,6 +2020,17 @@ OpenZeppelin,
 Hardhat,
 \textit{Documentation officielle}.
 \url{https://hardhat.org/docs}
+
+
+\bibitem{ipfs}
+IPFS,
+\textit{Documentation officielle}.
+\url{https://docs.ipfs.tech/}
+
+\bibitem{kubo}
+IPFS Kubo,
+\textit{Kubo RPC API Reference}.
+\url{https://docs.ipfs.tech/reference/kubo/rpc/}
 
 \end{thebibliography}
  

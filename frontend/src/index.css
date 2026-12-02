@@ -1,5 +1,7 @@
+
 @import "tailwindcss";
 
+@source "../ipfs-test.html";
 :root {
   font-family: Inter, system-ui, sans-serif;
   color: #fafafa;
