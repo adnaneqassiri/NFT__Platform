@@ -1562,6 +1562,132 @@ par les scénarios précédemment définis.
 La couche blockchain dispose désormais
 de 32 tests unitaires réussis.
 
+
+\section{Validation des contraintes de sécurité}
+
+En complément des tests fonctionnels des
+contrats intelligents, des scénarios supplémentaires
+ont été définis afin de vérifier le comportement
+du système face à des situations particulières.
+
+Ces tests portent notamment sur la cohérence
+des états, la validation des paramètres,
+la protection contre les opérations répétées
+et la gestion simultanée de plusieurs enchères.
+
+\subsection{Scénarios complémentaires}
+
+\begin{table}[H]
+    \centering
+    \caption{Tests complémentaires de sécurité}
+
+    \begin{tabularx}{\textwidth}{XX}
+        \toprule
+
+        \textbf{Scénario}
+        & \textbf{Résultat attendu}\\
+
+        \midrule
+
+        Paramètres d'enchère invalides &
+        Rejet d'un prix de départ ou d'une
+        durée nulle.\\
+
+        Vente et enchère simultanées &
+        Impossibilité de commercialiser
+        simultanément le même NFT selon
+        les deux modes de vente.\\
+
+        Double clôture d'une enchère &
+        Rejet de la seconde opération
+        de clôture.\\
+
+        Enchères simultanées &
+        Conservation des montants nécessaires
+        au règlement de chaque enchère.\\
+
+        Taux de royalties nul &
+        Attribution intégrale du paiement
+        au vendeur.\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Cohérence des opérations}
+
+Le mécanisme de conservation temporaire des NFT
+empêche leur utilisation simultanée dans plusieurs
+processus de commercialisation.
+
+La suppression des annonces et des enchères
+après leur règlement permet également d'éviter
+la répétition d'une opération déjà finalisée.
+
+La gestion indépendante des enchères et des
+montants remboursables fait l'objet d'une
+validation complémentaire afin de vérifier
+la cohérence des soldes conservés par le contrat.
+
+\subsection{Bilan de la validation unitaire}
+
+\preuve{06_all_tests.png}
+{Résultats globaux des tests unitaires
+des contrats intelligents ArtChain}
+
+
+\begin{table}[H]
+    \centering
+    \caption{Bilan des tests unitaires de la couche blockchain}
+
+    \begin{tabularx}{\textwidth}{Xrr}
+        \toprule
+
+        \textbf{Composant}
+        & \textbf{Tests}
+        & \textbf{Réussis}\\
+
+        \midrule
+
+        Contrat ArtNFT & 9 & 9\\
+
+        Vente à prix fixe & 11 & 11\\
+
+        Système d'enchères & 12 & 12\\
+
+        Tests complémentaires de sécurité & 5 & 5\\
+
+        \midrule
+
+        \textbf{Total}
+        & \textbf{37}
+        & \textbf{37}\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Les résultats obtenus présentent un taux de
+réussite de 100\% sur les 37 scénarios
+de validation définis.
+
+Ils confirment le bon fonctionnement des
+principales fonctionnalités de la couche
+blockchain : création des NFT, gestion de
+la propriété, ventes à prix fixe, enchères,
+remboursements et distribution des royalties.
+
+Ces résultats permettent de valider la couche
+blockchain avant son intégration avec le
+stockage IPFS et l'interface utilisateur.
+
+Toutefois, la réussite des tests ne constitue
+pas une garantie absolue de sécurité et ne
+remplace pas un audit approfondi des contrats
+intelligents.
+% Ajouter le bilan chiffré après validation
+% effective de tous les tests.
+
 % Ajouter l'analyse des résultats après
 % l'exécution effective des tests.
 

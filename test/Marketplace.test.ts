@@ -1,7 +1,7 @@
 import { expect } from "chai";
 import { network } from "hardhat";
 
-const { ethers } = await network.connect();
+const { ethers } = await network.create();
 
 const PRICE = ethers.parseEther("1");
 const RESALE_PRICE = ethers.parseEther("2");

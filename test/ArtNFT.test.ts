@@ -1,7 +1,7 @@
 import { expect } from "chai";
 import { network } from "hardhat";
 
-const { ethers } = await network.connect();
+const { ethers } = await network.create();
 
 // Temporary URI used only for local tests.
 const metadataURI = "ipfs://test-metadata";
