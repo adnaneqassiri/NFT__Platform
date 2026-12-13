@@ -21,7 +21,7 @@
 \usepackage{caption}
 \usepackage{titlesec}
 \usepackage{fancyhdr}
-
+\usepackage{tikz}
 % ==========================================
 % CONFIGURATION
 % ==========================================
@@ -1635,6 +1635,173 @@ de remplacer ces données par les
 informations réelles de l'environnement
 Ethereum local.
 
+\section{Intégration Web3 et déploiement}
+
+L'intégration Web3 permet de réunir les différents
+composants développés au sein d'une application
+décentralisée fonctionnelle.
+
+Elle assure la communication entre l'interface
+React, les contrats intelligents Ethereum et
+le système de stockage IPFS.
+
+\subsection{Déploiement des contrats intelligents}
+
+Les contrats ArtNFT et Marketplace sont déployés
+sur un réseau Ethereum local fourni par Hardhat.
+
+Un script de déploiement automatise l'initialisation
+des deux contrats et transmet au contrat Marketplace
+l'adresse du contrat ArtNFT.
+
+Les adresses obtenues sont enregistrées dans un
+fichier de configuration exploité par le frontend.
+
+Le réseau utilisé possède un identifiant de chaîne
+égal à 31337 et repose exclusivement sur des comptes
+de développement disposant de fonds fictifs.
+
+\preuve{13_contracts_deployed.png}
+{Déploiement des contrats intelligents ArtChain}
+
+\subsection{Communication avec la blockchain}
+
+La bibliothèque Ethers.js \cite{ethers} assure
+la communication entre l'interface utilisateur
+et le réseau Ethereum local.
+
+Les interactions sont centralisées dans un module
+JavaScript nommé \texttt{blockchain.js}.
+
+Ce module distingue deux catégories d'opérations :
+
+\begin{itemize}
+    \item Les opérations de lecture, permettant de
+    consulter les propriétaires, les métadonnées,
+    les annonces et les enchères.
+
+    \item Les opérations transactionnelles, permettant
+    de modifier l'état des contrats intelligents
+    à travers un compte Ethereum.
+\end{itemize}
+
+Les interfaces ABI des contrats permettent
+d'identifier les fonctions disponibles et
+d'encoder les appels correspondants.
+
+\subsection{Gestion des comptes et portefeuille Web3}
+
+L'application prévoit deux modes de connexion :
+
+\begin{itemize}
+    \item Un mode de développement permettant de
+    sélectionner directement les comptes fictifs
+    générés par Hardhat.
+
+    \item Un mode de connexion externe destiné
+    aux portefeuilles Web3 compatibles avec
+    l'environnement Ethereum.
+\end{itemize}
+
+Le premier mode facilite la validation fonctionnelle
+en permettant de représenter différents utilisateurs
+sans modifier la configuration du navigateur.
+
+Trois comptes sont principalement utilisés pour
+les expérimentations : un artiste et deux acheteurs.
+
+Les transactions de validation présentées dans ce
+rapport sont réalisées à partir des comptes locaux.
+
+\preuve{14_wallet_connected.png}
+{Connexion d'un compte Ethereum de développement}
+
+\subsection{Gestion de l'état de l'application}
+
+Un contexte React nommé \texttt{Web3Provider}
+centralise les informations partagées entre
+les différentes interfaces.
+
+Il assure notamment la gestion du compte actif,
+des NFT disponibles, des annonces, des enchères
+et des montants remboursables.
+
+Les informations sont actualisées périodiquement
+à partir des contrats intelligents.
+
+Les notifications permettent également d'informer
+l'utilisateur de la confirmation ou de l'échec
+des transactions.
+
+\subsection{Intégration du processus de création}
+
+La création d'un NFT associe les trois principales
+couches de l'architecture ArtChain.
+
+L'utilisateur renseigne les caractéristiques
+de son oeuvre depuis l'interface React.
+
+Le service IPFS enregistre ensuite l'image et
+les métadonnées JSON, puis retourne l'URI
+correspondante.
+
+Cette URI est transmise au contrat ArtNFT avec
+le taux de royalties choisi.
+
+Après confirmation de la transaction, le jeton
+est enregistré sur Ethereum et devient accessible
+dans la collection de son propriétaire.
+
+\subsection{Correspondance entre les actions
+et les contrats intelligents}
+
+\begin{table}[H]
+    \centering
+    \caption{Correspondance entre les actions utilisateur
+    et les fonctions Solidity}
+
+    \begin{tabularx}{\textwidth}{Xl}
+        \toprule
+        \textbf{Action utilisateur}
+        & \textbf{Fonction Solidity}\\
+        \midrule
+
+        Création d'un NFT &
+        \texttt{mintNFT}\\
+
+        Autorisation de transfert &
+        \texttt{approve}\\
+
+        Mise en vente à prix fixe &
+        \texttt{listNFT}\\
+
+        Acquisition d'un NFT &
+        \texttt{buyNFT}\\
+
+        Annulation d'une annonce &
+        \texttt{cancelListing}\\
+
+        Création d'une enchère &
+        \texttt{createAuction}\\
+
+        Soumission d'une offre &
+        \texttt{placeBid}\\
+
+        Clôture d'une enchère &
+        \texttt{endAuction}\\
+
+        Récupération d'un remboursement &
+        \texttt{withdrawRefund}\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Cette intégration permet d'exploiter les fonctionnalités
+des contrats intelligents depuis une interface web
+unique, sans recourir à un serveur applicatif
+ou à une base de données traditionnelle.
+
 % ==========================================
 % CHAPITRE 5
 % ==========================================
@@ -2145,6 +2312,319 @@ des différents composants de l'application.
 % Ajouter l'analyse des résultats après
 % exécution effective des tests.
 
+\section{Validation fonctionnelle de l'application}
+
+Après la validation individuelle des contrats
+intelligents et du système de stockage IPFS,
+une série de scénarios fonctionnels a été réalisée
+afin d'évaluer le fonctionnement de l'application
+dans son ensemble.
+
+Cette validation porte sur les interactions entre
+l'interface utilisateur, les contrats intelligents
+et les ressources stockées sur IPFS.
+
+Les expérimentations sont réalisées sur le réseau
+Ethereum local fourni par Hardhat, avec des comptes
+de développement et des fonds fictifs.
+
+\subsection{Identification des acteurs de test}
+
+Trois comptes Ethereum distincts sont utilisés
+afin de représenter les principaux acteurs
+de la plateforme.
+
+\begin{table}[H]
+    \centering
+    \caption{Comptes utilisés pour la validation fonctionnelle}
+
+    \begin{tabularx}{\textwidth}{llX}
+        \toprule
+
+        \textbf{Acteur}
+        & \textbf{Adresse abrégée}
+        & \textbf{Rôle}\\
+
+        \midrule
+
+        Artiste &
+        \texttt{0xf39F...2266} &
+        Créateur initial du NFT et bénéficiaire
+        des royalties.\\
+
+        Acheteur 1 &
+        \texttt{0x7099...79C8} &
+        Premier acquéreur et vendeur secondaire.\\
+
+        Acheteur 2 &
+        \texttt{0x3C44...93BC} &
+        Acquéreur lors de la revente secondaire.\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Cette organisation permet de vérifier les transferts
+de propriété entre plusieurs utilisateurs ainsi
+que la conservation de l'identité du créateur.
+
+\subsection{Validation de la création d'un NFT}
+
+Le premier scénario consiste à créer une oeuvre
+numérique depuis l'interface ArtChain.
+
+Les caractéristiques retenues pour le NFT de test
+sont présentées dans le tableau suivant.
+
+\begin{table}[H]
+    \centering
+    \caption{Caractéristiques du NFT utilisé
+    pour la validation}
+
+    \begin{tabularx}{\textwidth}{lX}
+        \toprule
+
+        \textbf{Paramètre}
+        & \textbf{Valeur}\\
+
+        \midrule
+
+        Nom de l'oeuvre & Cosmic Horizon\\
+
+        Identifiant du jeton & 1\\
+
+        Standard & ERC-721\\
+
+        Créateur initial & \texttt{0xf39F...2266}\\
+
+        Taux de royalties & 10\%\\
+
+        Stockage des métadonnées & IPFS\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+L'image et les métadonnées sont enregistrées sur IPFS
+avant la création du jeton par le contrat ArtNFT.
+
+Le NFT créé est associé au compte de l'artiste,
+qui devient son premier propriétaire.
+
+L'affichage ultérieur de l'oeuvre dans la marketplace
+confirme également la récupération des ressources
+stockées sur IPFS.
+
+\subsection{Validation de la mise en vente à prix fixe}
+
+L'artiste met ensuite son NFT en vente pour un montant
+de 4,000001 ETH fictifs.
+
+Cette opération entraîne l'autorisation du contrat
+Marketplace à transférer le jeton, puis son placement
+en conservation temporaire jusqu'à la réalisation
+de la vente.
+
+L'annonce devient accessible depuis la galerie
+principale de l'application.
+
+\preuve{16_fixed_price_listing.png}
+{Mise en vente du NFT Cosmic Horizon à prix fixe}
+
+Le résultat obtenu confirme la communication entre
+l'interface utilisateur et le contrat Marketplace,
+ainsi que la récupération des informations de
+commercialisation enregistrées sur la blockchain.
+
+\subsection{Validation de la vente primaire}
+
+La première acquisition est effectuée par le compte
+Acheteur 1.
+
+Après confirmation de la transaction, le NFT
+est transféré vers ce compte et l'annonce
+est désactivée.
+
+\preuve{17_primary_sale.png}
+{Transfert de propriété du NFT lors de la vente primaire}
+
+Les informations affichées permettent de constater
+que l'adresse du propriétaire a été modifiée,
+tandis que celle du créateur initial demeure
+inchangée.
+
+Le taux de royalties de 10\% et la référence IPFS
+des métadonnées sont également conservés.
+
+\preuve{18_buyer_collection.png}
+{Consultation du NFT dans la collection du premier acheteur}
+
+La présence du NFT dans la collection du nouvel
+acquéreur confirme la mise à jour de l'état
+de l'application après la transaction.
+
+\subsection{Validation de la revente secondaire
+et des royalties}
+
+Le scénario de revente secondaire constitue
+une étape essentielle de la validation d'ArtChain.
+
+Le premier acheteur remet le NFT en vente
+pour un montant de 6 ETH fictifs.
+
+Le deuxième acheteur procède ensuite à son acquisition.
+
+Le contrat Marketplace doit répartir automatiquement
+le paiement entre le vendeur et le créateur
+initial conformément au taux de royalties enregistré.
+
+\subsubsection{Résultats théoriques attendus}
+
+Pour un prix de revente de 6 ETH et un taux
+de royalties de 10\%, le montant destiné au
+créateur est calculé comme suit :
+
+\[
+M_c = 6 \times \frac{10}{100}
+    = 0{,}6 \ \mathrm{ETH}
+\]
+
+Le montant attribué au vendeur est :
+
+\[
+M_v = 6 - 0{,}6
+    = 5{,}4 \ \mathrm{ETH}
+\]
+
+Aucune commission supplémentaire n'est prélevée
+par la plateforme.
+
+\subsubsection{Mesure des soldes avant et après la vente}
+
+Afin de vérifier la distribution effective
+des paiements, les soldes Ethereum des trois
+comptes sont relevés avant et après la transaction.
+
+Les mesures sont obtenues directement depuis
+le réseau Ethereum local à l'aide de la
+bibliothèque Ethers.js.
+
+\preuve{19_balances_before_resale.png}
+{Soldes des comptes avant la revente secondaire}
+
+\preuve{20_balances_after_resale.png}
+{Soldes des comptes après la revente secondaire}
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Comparaison des soldes avant
+    et après la revente, en ETH fictifs}
+
+    \begin{tabularx}{\textwidth}{Xrrr}
+        \toprule
+
+        \textbf{Compte}
+        & \textbf{Avant}
+        & \textbf{Après}
+        & \textbf{Variation}\\
+
+        \midrule
+
+        Artiste &
+        10003,996751 &
+        10004,596751 &
+        +0,600000\\
+
+        Acheteur 1 &
+        9995,999870 &
+        10001,399870 &
+        +5,400000\\
+
+        Acheteur 2 &
+        10000,000000 &
+        9993,999966 &
+        -6,000034\\
+
+        \bottomrule
+    \end{tabularx}
+
+    \vspace{0.2cm}
+    {\footnotesize Les valeurs sont arrondies
+    à six décimales pour faciliter leur lecture.}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+
+        \fill[green!55!black]
+        (0,0) -- (90:2)
+        arc (90:414:2) -- cycle;
+
+        \fill[primary]
+        (0,0) -- (54:2)
+        arc (54:90:2) -- cycle;
+
+        \fill[white] (0,0) circle (1.1);
+
+        \node[font=\Large\bfseries]
+        at (0,0.2) {6 ETH};
+
+        \node[font=\small]
+        at (0,-0.3) {Prix de revente};
+
+        \fill[green!55!black]
+        (2.7,0.8) rectangle (3,1.1);
+
+        \node[anchor=west]
+        at (3.2,0.95) {Vendeur : 5,4 ETH (90\%)};
+
+        \fill[primary]
+        (2.7,-0.2) rectangle (3,0.1);
+
+        \node[anchor=west]
+        at (3.2,-0.05) {Créateur : 0,6 ETH (10\%)};
+
+    \end{tikzpicture}
+
+    \caption{Répartition effective du paiement
+    lors de la revente secondaire}
+\end{figure}
+
+\subsubsection{Analyse des résultats}
+
+Les résultats expérimentaux montrent que le
+solde de l'artiste augmente exactement de
+0,6 ETH, ce qui correspond au taux de
+royalties de 10\% appliqué au prix de revente.
+
+Le premier acheteur, devenu vendeur, reçoit
+5,4 ETH, représentant les 90\% restants.
+
+La diminution du solde du deuxième acheteur
+est légèrement supérieure au prix de vente
+en raison des frais de gas associés à
+l'exécution de la transaction.
+
+Ces frais s'élèvent approximativement à
+0,000033623869 ETH dans l'environnement local.
+
+Les résultats mesurés correspondent ainsi
+aux valeurs théoriques attendues.
+
+La rémunération du créateur est effectuée
+automatiquement par le contrat Marketplace,
+sans intervention manuelle de celui-ci.
+
+Cette expérimentation valide le mécanisme
+de distribution des royalties lors des
+reventes à prix fixe réalisées sur ArtChain.
+
+% La validation des enchères et des remboursements
+% sera ajoutée dans les sous-sections suivantes.
+
+
 % ==========================================
 % CHAPITRE 6
 % ==========================================
@@ -2217,6 +2697,11 @@ Tailwind CSS,
 React Router,
 \textit{Documentation officielle}.
 \url{https://reactrouter.com/}
+
+\bibitem{ethers}
+Ethers.js,
+\textit{Ethers v6 Documentation}.
+\url{https://docs.ethers.org/v6/}
 
 \end{thebibliography}
  
