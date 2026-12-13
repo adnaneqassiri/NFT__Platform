@@ -12,7 +12,7 @@ export function Artwork({ src, alt, className = '' }) {
   return <img className={`artwork ${className}`} src={src} alt={alt} onError={() => setFailed(true)} />;
 }
 export function Navbar() {
-  const {account,connect,selectTestAccount,busy}=useWeb3();
+  const {account,connectionMode,connect,selectTestAccount,busy}=useWeb3();
   return <header className="nav-shell"><div className="nav-inner">
     <Link to="/" className="brand"><span className="brand-mark"><Hexagon size={25}/></span> Art<span>Chain</span></Link>
     <nav aria-label="Main navigation" className="nav-links">
@@ -22,12 +22,12 @@ export function Navbar() {
     </nav>
     <div className="flex flex-wrap items-center gap-2">
       <select aria-label="Select a simulated Hardhat account" className="btn btn-outline" style={{background:'#18181b',color:'#fafafa'}} value="" disabled={busy} onChange={e=>{if(e.target.value!=='')void selectTestAccount(Number(e.target.value));}}>
-        <option value="">{account?`Test account: ${short(account)}`:'Choose test account'}</option>
+        <option value="">{connectionMode==='local'?`Test account: ${short(account)}`:'Choose test account'}</option>
         <option value="0">Artist — local #0</option>
         <option value="1">Buyer 1 — local #1</option>
         <option value="2">Buyer 2 — local #2</option>
       </select>
-      <button className="btn btn-outline" onClick={connect} disabled={busy}><Wallet size={17}/> <span>External wallet</span></button>
+      <button className="btn btn-outline" onClick={connect} disabled={busy}><Wallet size={17}/> <span>{connectionMode==='external'?`External wallet: ${short(account)}`:'External wallet'}</span></button>
     </div>
   </div></header>;
 }

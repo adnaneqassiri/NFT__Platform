@@ -64,14 +64,15 @@ export async function selectDevelopmentAccount(index) {
   developmentAccount = accounts[index];
   return developmentAccount;
 }
-export async function connectedAccount() {
-  if (developmentAccount) {
+export async function getConnection() {
+  const account = developmentAccount;
+  if (account) {
     await checkedLocal();
     const accounts = await local.send('eth_accounts', []);
-    if (!accounts.some(a => same(a, developmentAccount))) throw new Error('Local account unavailable.');
-    return developmentAccount;
+    if (!accounts.some(a => same(a, account))) throw new Error('Local account unavailable.');
+    return { account, mode: 'local' };
   }
-  return localWalletAccount();
+  return { account: await localWalletAccount(), mode: 'external' };
 }
 export async function connectWallet() {
   const w = wallet();
@@ -82,9 +83,9 @@ export async function connectWallet() {
   return account;
 }
 async function writable(expected) {
-  const account = await connectedAccount();
+  const { account, mode } = await getConnection();
   if (!same(expected,account)) throw new Error('Account changed; retry the action.');
-  if (developmentAccount) return { ...contracts(await local.getSigner(account)), account };
+  if (mode === 'local') return { ...contracts(await local.getSigner(account)), account };
   const provider = new BrowserProvider(wallet());
   return { ...contracts(await provider.getSigner(account)), account };
 }
