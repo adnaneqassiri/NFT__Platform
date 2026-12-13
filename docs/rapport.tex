@@ -1710,11 +1710,46 @@ sans modifier la configuration du navigateur.
 Trois comptes sont principalement utilisés pour
 les expérimentations : un artiste et deux acheteurs.
 
-Les transactions de validation présentées dans ce
-rapport sont réalisées à partir des comptes locaux.
+Les scénarios de vente et d'enchères présentés
+dans ce rapport sont réalisés avec les comptes
+de développement Hardhat. Le mode de connexion
+externe est également validé avec MetaMask.
 
 \preuve{14_wallet_connected.png}
 {Connexion d'un compte Ethereum de développement}
+
+\subsubsection{Intégration du portefeuille MetaMask}
+
+En complément de la sélection directe des comptes
+locaux, ArtChain permet de connecter le portefeuille
+MetaMask pour autoriser et signer les transactions.
+Le portefeuille est configuré sur le réseau Hardhat
+Local, dont l'identifiant de chaîne est 31337.
+
+\preuve{29_metamask_connected.png}
+{Connexion du portefeuille MetaMask à ArtChain}
+
+Dans une session distincte de celle des ventes et des
+enchères, nous avons créé le NFT Digital Genesis
+avec un taux de royalties de 10\%. Après enregistrement
+de l'image et des métadonnées sur IPFS, MetaMask
+présente une demande de confirmation de la transaction
+adressée au contrat ArtNFT.
+
+\preuve{30_metamask_transaction.png}
+{Autorisation d'une transaction depuis MetaMask}
+
+Après confirmation, la transaction est exécutée
+sur la blockchain locale. Le NFT est associé à
+l'adresse Ethereum de son créateur et sa référence
+IPFS apparaît dans la page de consultation détaillée.
+
+\preuve{31_metamask_mint_success.png}
+{Création d'un NFT à travers le portefeuille MetaMask}
+
+Ce scénario confirme le fonctionnement de la connexion
+externe et de la signature des transactions par
+MetaMask dans l'environnement de développement retenu.
 
 \subsection{Gestion de l'état de l'application}
 
@@ -2943,6 +2978,10 @@ Les résultats obtenus confirment notamment le
 transfert de propriété, la récupération des
 métadonnées depuis IPFS et le remboursement
 des offres dépassées.
+
+La création d'un NFT depuis MetaMask a également
+confirmé le fonctionnement de la signature des
+transactions par un portefeuille Web3 externe.
 
 Les deux reventes expérimentales ont permis
 d'attribuer au créateur initial un montant total

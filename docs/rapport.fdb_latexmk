@@ -1,7 +1,7 @@
 # Fdb version 4
-["pdflatex"] 1797182828.17405 "/home/adnane/Desktop/BDIA-3/blockchain/ccf/docs/rapport.tex" "rapport.pdf" "rapport" 1797182831.47935 0
+["pdflatex"] 1797185370.08601 "/home/adnane/Desktop/BDIA-3/blockchain/ccf/docs/rapport.tex" "rapport.pdf" "rapport" 1797185373.92436 0
   "/etc/texmf/web2c/texmf.cnf" 1793487229.5949 475 c0e671620eb5563b2130f56340a5fde8 ""
-  "/home/adnane/Desktop/BDIA-3/blockchain/ccf/docs/rapport.tex" 1797182828.01978 83899 a8c7f0ffdacfb862858887e5c15dfb7e ""
+  "/home/adnane/Desktop/BDIA-3/blockchain/ccf/docs/rapport.tex" 1797185366.04017 85389 6c5cbe2956c4bbac7101987017e2e929 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecrm1200.tfm" 1136768653 3584 f80ddd985bd00e29e9a6047ebd9d4781 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmr12.tfm" 1136768653 1288 655e228510b4c2a1abe905c368440826 ""
@@ -209,13 +209,16 @@
   "images/26_refund_withdrawn.png" 1797182262.42376 79118 268caf30d7122515156f7deead27785a ""
   "images/27_auction_finalized.png" 1797181754 311999 ccd710296972a13b798ba2e8f14bc3a8 ""
   "images/28_auction_royalties.png" 1797182297.78384 72401 cbe8d49b6d4a5c036b8d380ff5f46422 ""
+  "images/29_metamask_connected.png" 1797184814.95921 629107 60f44b5bc1c75407dc496de071e672d5 ""
+  "images/30_metamask_transaction.png" 1797185155.96984 279538 e8c1274ace3f9d47a0695fd48e6d6dec ""
+  "images/31_metamask_mint_success.png" 1797185155.95667 304517 30a0c52efb0efd47052237f4aaa5f210 ""
   "images/architecture_globale.png" 1796245677.80808 190682 6a262c6ca2b7adb88407059144885b73 ""
   "logos/logo-ensa-long.png" 1794760404 415822 0e0395b1012e09652f3f6b7be7ad4e5f ""
-  "rapport.aux" 1797182831.40762 25735 41518f468c78cd0d84880933631c2b94 "pdflatex"
-  "rapport.lof" 1797182831.40942 3815 82ded1386f0f96397ec9f8a9bfdeeb87 "pdflatex"
-  "rapport.out" 1797182831.40885 22147 934127552a5ca34084d49aae26dff44d "pdflatex"
-  "rapport.tex" 1797182828.01978 83899 a8c7f0ffdacfb862858887e5c15dfb7e ""
-  "rapport.toc" 1797182831.40942 10977 7d277707bab53cc808c7c58c4b1b4a81 "pdflatex"
+  "rapport.aux" 1797185373.84919 26384 16d41b945b87bd40ea3882838947bac1 "pdflatex"
+  "rapport.lof" 1797185373.85199 4207 068d2b36c38fc3d313d69ae92956571f "pdflatex"
+  "rapport.out" 1797185373.85137 22147 ef456261a2ff38df2222e5c50954c9e9 "pdflatex"
+  "rapport.tex" 1797185366.04017 85389 6c5cbe2956c4bbac7101987017e2e929 ""
+  "rapport.toc" 1797185373.85199 11070 1817f343cffe71a63c79ca87cb7e51c8 "pdflatex"
   (generated)
   "rapport.aux"
   "rapport.lof"
