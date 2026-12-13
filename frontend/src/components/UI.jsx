@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { ArrowUpRight, Clock3, Hexagon, Wallet, Compass, Plus, LayoutGrid, ImageOff } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { toast } from 'sonner';
+import { useWeb3 } from '../context/Web3';
+import { short } from '../services/blockchain';
 
-export const previewAction = () => toast.info('Design preview only. Local contract integration comes in part 8.');
 export function Artwork({ src, alt, className = '' }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
@@ -12,6 +12,7 @@ export function Artwork({ src, alt, className = '' }) {
   return <img className={`artwork ${className}`} src={src} alt={alt} onError={() => setFailed(true)} />;
 }
 export function Navbar() {
+  const {account,connect,selectTestAccount,busy}=useWeb3();
   return <header className="nav-shell"><div className="nav-inner">
     <Link to="/" className="brand"><span className="brand-mark"><Hexagon size={25}/></span> Art<span>Chain</span></Link>
     <nav aria-label="Main navigation" className="nav-links">
@@ -19,7 +20,15 @@ export function Navbar() {
       <NavLink to="/create"><Plus size={17}/> Create</NavLink>
       <NavLink to="/collection"><LayoutGrid size={17}/> My Collection</NavLink>
     </nav>
-    <button className="btn btn-outline" onClick={previewAction}><Wallet size={17}/> <span>Connect wallet</span></button>
+    <div className="flex flex-wrap items-center gap-2">
+      <select aria-label="Select a simulated Hardhat account" className="btn btn-outline" style={{background:'#18181b',color:'#fafafa'}} value="" disabled={busy} onChange={e=>{if(e.target.value!=='')void selectTestAccount(Number(e.target.value));}}>
+        <option value="">{account?`Test account: ${short(account)}`:'Choose test account'}</option>
+        <option value="0">Artist — local #0</option>
+        <option value="1">Buyer 1 — local #1</option>
+        <option value="2">Buyer 2 — local #2</option>
+      </select>
+      <button className="btn btn-outline" onClick={connect} disabled={busy}><Wallet size={17}/> <span>External wallet</span></button>
+    </div>
   </div></header>;
 }
 export function Countdown({ endTime }) {
@@ -36,7 +45,7 @@ export function NFTCard({ item }) {
   return <motion.article className="nft-card" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25 }}>
     <Link to={`/nft/${item.id}`} className="card-art"><Artwork src={item.image} alt={item.name}/><Status mode={item.mode}/></Link>
     <div className="card-body"><div className="flex items-start justify-between gap-2"><div><Link to={`/nft/${item.id}`} className="card-title">{item.name}</Link><p className="muted text-sm mt-1">By {item.creator}</p></div><span className="muted text-xs">#{item.id}</span></div>
-    <div className="card-bottom"><div><p className="muted text-xs">{item.mode === 'auction' ? (item.highestBid ? 'Highest demo offer' : 'Starting price') : item.mode === 'fixed' ? 'Demo price' : 'Status'}</p><strong>{item.price ? `${item.highestBid || item.price} test ETH` : 'In collection'}</strong></div>{item.mode === 'auction' && <Countdown endTime={item.endTime}/>}</div>
+    <div className="card-bottom"><div><p className="muted text-xs">{item.mode === 'auction' ? (item.highestBid ? 'Highest offer' : 'Starting price') : item.mode === 'fixed' ? 'Price' : 'Status'}</p><strong>{item.price ? `${item.highestBid || item.price} test ETH` : 'In collection'}</strong></div>{item.mode === 'auction' && <Countdown endTime={item.endTime}/>}</div>
     <Link className="btn btn-outline w-full" to={`/nft/${item.id}`}>View details <ArrowUpRight size={15}/></Link></div>
   </motion.article>;
 }
