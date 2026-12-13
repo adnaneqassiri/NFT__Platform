@@ -1630,7 +1630,7 @@ Une première validation des interfaces
 est réalisée à partir de données fictives.
 
 L'intégration des contrats intelligents
-et du stockage IPFS permettra ensuite
+et du stockage IPFS a ensuite permis
 de remplacer ces données par les
 informations réelles de l'environnement
 Ethereum local.
@@ -2298,8 +2298,9 @@ Le mécanisme de stockage hors blockchain
 est ainsi validé dans l'environnement local.
 
 L'intégration de ce module avec le contrat
-ArtNFT sera réalisée lors de la connexion
-des différents composants de l'application.
+ArtNFT est ensuite validée dans le cadre
+des expérimentations fonctionnelles de la
+section suivante.
 
 % Ajouter l'analyse après validation effective.
 
@@ -2621,28 +2622,462 @@ Cette expérimentation valide le mécanisme
 de distribution des royalties lors des
 reventes à prix fixe réalisées sur ArtChain.
 
-% La validation des enchères et des remboursements
-% sera ajoutée dans les sous-sections suivantes.
 
 
+\preuve{21_secondary_sale.png}
+{Propriété du NFT après la revente secondaire}
+
+La consultation des informations du NFT confirme
+que le deuxième acheteur est devenu son nouveau
+propriétaire, tandis que l'identité du créateur
+initial et le taux de royalties restent inchangés.
+
+Le NFT peut ainsi faire l'objet de nouvelles
+opérations de commercialisation, notamment
+une mise aux enchères.
+
+
+\subsection{Validation du système d'enchères
+et des remboursements}
+
+En complément des ventes à prix fixe, une
+expérimentation est réalisée afin de valider
+le fonctionnement du système d'enchères
+depuis l'interface utilisateur.
+
+Le scénario réutilise le NFT Cosmic Horizon,
+précédemment acquis par le deuxième acheteur
+lors de la revente secondaire.
+
+Cette expérimentation permet d'évaluer la
+gestion des offres successives, les contraintes
+temporelles, les remboursements et le transfert
+final de propriété.
+
+\subsubsection{Création de l'enchère}
+
+Le deuxième acheteur met son NFT aux enchères
+selon les paramètres présentés dans le tableau
+suivant.
+
+\begin{table}[H]
+    \centering
+    \caption{Paramètres de l'enchère expérimentale}
+
+    \begin{tabularx}{\textwidth}{lX}
+        \toprule
+
+        \textbf{Paramètre} & \textbf{Valeur}\\
+
+        \midrule
+
+        NFT & Cosmic Horizon (\#1)\\
+
+        Vendeur & Acheteur 2\\
+
+        Prix de départ & 6 ETH fictifs\\
+
+        Durée & 300 secondes\\
+
+        Taux de royalties & 10\%\\
+
+        Participants & Artiste et Acheteur 1\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Après confirmation de la transaction,
+le contrat Marketplace conserve temporairement
+le NFT jusqu'à la clôture de l'enchère.
+
+L'interface affiche le prix de départ ainsi
+qu'un compte à rebours indiquant le temps
+restant avant expiration.
+
+\preuve{22_auction_created.png}
+{Création d'une enchère chronométrée sur ArtChain}
+
+L'adresse du propriétaire enregistrée sur
+la blockchain correspond désormais à celle
+du contrat Marketplace.
+
+Cette observation confirme le fonctionnement
+du mécanisme de conservation temporaire
+des NFT, appelé \textit{escrow}.
+
+\subsubsection{Soumission et traitement des offres}
+
+Les participants peuvent soumettre des offres
+depuis la page de consultation détaillée
+du NFT.
+
+Chaque nouvelle offre doit respecter le prix
+de départ et être strictement supérieure
+à la meilleure offre précédente.
+
+Les informations affichées sont actualisées
+à partir de l'état du contrat intelligent.
+
+Au cours de l'expérimentation, une offre
+de 8 ETH est notamment enregistrée.
+
+\preuve{23_first_bid.png}
+{Consultation d'une offre intermédiaire de 8 ETH}
+
+La meilleure offre atteint ensuite un montant
+de 10 ETH fictifs.
+
+\preuve{24_highest_bid.png}
+{Actualisation de la meilleure offre
+à 10 ETH fictifs}
+
+Les résultats observés confirment la mise
+à jour des informations de l'enchère
+ainsi que la synchronisation entre
+l'interface utilisateur et la blockchain.
+
+\begin{table}[H]
+    \centering
+    \caption{Historique des offres enregistrées lors de l'enchère}
+    \begin{tabularx}{\textwidth}{cXrl}
+        \toprule
+        \textbf{N°} & \textbf{Participant} & \textbf{Montant (ETH)} & \textbf{Résultat}\\
+        \midrule
+        1 & Artiste & 7 & Dépassée\\
+        2 & Acheteur 1 & 8 & Dépassée\\
+        3 & Artiste & 9 & Dépassée\\
+        4 & Acheteur 1 & 10 & Gagnante\\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+L'historique des événements \texttt{BidPlaced}
+confirme la progression des offres de 7 à 10 ETH
+fictifs. Chaque nouvelle offre enregistrée est
+strictement supérieure à la précédente.
+
+\subsubsection{Gestion des remboursements}
+
+Lorsqu'une offre est dépassée, le montant
+correspondant est enregistré dans le solde
+remboursable du participant concerné.
+
+Le mécanisme de remboursement par retrait
+permet de récupérer ce montant indépendamment
+du déroulement de l'enchère.
+
+Dans le scénario réalisé, le compte de
+l'artiste dispose d'un montant remboursable
+de 9 ETH fictifs.
+
+Cette information est accessible depuis
+la page My Collection de l'application.
+
+\preuve{25_refund_available.png}
+{Montant remboursable disponible pour un
+participant à l'enchère}
+
+L'affichage du montant disponible confirme
+la prise en compte du remboursement par
+le contrat Marketplace.
+
+La fonction \texttt{withdrawRefund} permet
+au participant de récupérer les fonds
+qui lui sont attribués.
+
+\paragraph{Validation effective des remboursements}
+
+La consultation des événements Solidity
+\texttt{RefundWithdrawn} permet de vérifier
+les retraits réalisés pendant et après l'enchère.
+
+\begin{table}[H]
+    \centering
+    \caption{Remboursements effectués lors de l'expérimentation}
+    \begin{tabularx}{\textwidth}{Xrr}
+        \toprule
+        \textbf{Participant} & \textbf{Offre (ETH)} & \textbf{Retrait (ETH)}\\
+        \midrule
+        Artiste & 7 & 7\\
+        Acheteur 1 & 8 & 8\\
+        Artiste & 9 & 9\\
+        \midrule
+        \textbf{Total} & \textbf{24} & \textbf{24}\\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+L'ensemble des offres dépassées, représentant
+un montant total de 24 ETH fictifs, a été
+remboursé aux participants concernés.
+
+Après le dernier retrait de 9 ETH, le solde
+remboursable de l'artiste devient nul.
+
+\preuve{26_refund_withdrawn.png}
+{Validation des remboursements après le dernier retrait}
+
+Ces résultats confirment le fonctionnement du
+mécanisme de remboursement par retrait et la prise
+en compte du dernier retrait par le contrat.
+
+\subsubsection{Clôture et transfert de propriété}
+
+Après expiration de l'enchère, une transaction
+de clôture permet de finaliser le processus
+de commercialisation.
+
+Le contrat Marketplace attribue le NFT
+au meilleur enchérisseur et applique
+les règles de règlement prévues.
+
+Dans notre scénario, le premier acheteur
+récupère le NFT Cosmic Horizon.
+
+\preuve{27_auction_finalized.png}
+{NFT présent dans la collection du gagnant
+après la clôture de l'enchère}
+
+La présence du NFT dans la collection
+du gagnant et l'absence d'annonce active
+confirment la finalisation du processus
+d'enchères depuis l'application.
+
+\subsubsection{Distribution attendue des royalties}
+
+Le mécanisme de clôture réutilise la logique
+de distribution des paiements employée
+pour les ventes à prix fixe.
+
+Pour un montant final de 10 ETH et un
+taux de royalties de 10\%, la rémunération
+du créateur est donnée par :
+
+\[
+M_c = 10 \times \frac{10}{100}
+    = 1 \ \mathrm{ETH}
+\]
+
+Le montant destiné au vendeur est :
+
+\[
+M_v = 10 - 1
+    = 9 \ \mathrm{ETH}
+\]
+
+\begin{table}[H]
+    \centering
+    \caption{Répartition théorique du paiement
+    lors de la clôture de l'enchère}
+
+    \begin{tabularx}{\textwidth}{Xrr}
+        \toprule
+
+        \textbf{Bénéficiaire}
+        & \textbf{Pourcentage}
+        & \textbf{Montant (ETH)}\\
+
+        \midrule
+
+        Créateur original & 10\% & 1\\
+
+        Acheteur 2 (vendeur) & 90\% & 9\\
+
+        Commission de la plateforme & 0\% & 0\\
+
+        \midrule
+
+        \textbf{Total} & \textbf{100\%} & \textbf{10}\\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsubsection{Vérification des résultats sur la blockchain}
+
+Afin de compléter la validation réalisée depuis
+l'interface utilisateur, les événements Solidity
+émis par le contrat Marketplace sont consultés
+à l'aide de la bibliothèque Ethers.js.
+
+Les événements \texttt{BidPlaced},
+\texttt{AuctionEnded} et \texttt{RefundWithdrawn}
+permettent de reconstituer l'historique de l'enchère
+et des opérations associées.
+
+\preuve{28_auction_royalties.png}
+{Vérification des événements de clôture et des royalties}
+
+L'événement de clôture confirme un prix final de
+10 ETH fictifs et une redevance égale à 1 ETH.
+Le montant attribué au vendeur selon la logique de
+règlement est de 9 ETH, obtenu par différence
+entre le prix final et la redevance.
+
+Ces valeurs correspondent aux résultats théoriques
+attendus pour un taux de royalties de 10\%.
+La consultation de la fonction \texttt{ownerOf}
+confirme également que le premier acheteur est
+devenu le nouveau propriétaire du NFT.
+
+Cette vérification confirme la clôture de l'enchère
+et la redevance enregistrée dans l'événement de
+règlement. Contrairement à la revente à prix fixe,
+les variations individuelles des soldes n'ont pas
+été mesurées spécifiquement pour cette clôture.
+\section{Conclusion du chapitre}
+
+Les expérimentations réalisées ont permis de vérifier
+le fonctionnement des différentes composantes
+de la plateforme ArtChain dans un environnement
+Ethereum local.
+
+Les 37 tests unitaires ont été exécutés avec succès.
+La validation fonctionnelle a également permis
+de réaliser un cycle complet de commercialisation
+d'un NFT, depuis sa création jusqu'à ses reventes
+successives à prix fixe et par enchère.
+
+Les résultats obtenus confirment notamment le
+transfert de propriété, la récupération des
+métadonnées depuis IPFS et le remboursement
+des offres dépassées.
+
+Les deux reventes expérimentales ont permis
+d'attribuer au créateur initial un montant total
+de 1,6 ETH fictifs au titre des royalties.
+
+Ces résultats démontrent la faisabilité de
+l'architecture proposée dans les conditions
+d'expérimentation retenues.
 % ==========================================
 % CHAPITRE 6
 % ==========================================
 
 \chapter{Limites et perspectives}
 
-% A compléter en fin de projet.
+\section{Limites du projet}
 
+ArtChain a été développé dans le cadre d'un projet
+universitaire visant à mettre en pratique les
+principaux concepts de la blockchain Ethereum,
+des contrats intelligents et du stockage
+décentralisé.
+
+Le choix d'un environnement local basé sur Hardhat
+a permis de maîtriser les conditions d'expérimentation
+et de valider les mécanismes de commercialisation
+sans engager de coûts réels.
+
+De même, l'utilisation d'un noeud IPFS local
+a permis de vérifier l'intégrité, le stockage
+et la récupération des ressources numériques.
+
+Ces choix sont adaptés aux objectifs pédagogiques
+du projet. Un déploiement dans un environnement
+public nécessiterait des vérifications complémentaires,
+notamment en matière de sécurité, de disponibilité
+des ressources et de gestion des coûts de transaction.
+
+\section{Perspectives d'évolution}
+
+L'architecture modulaire d'ArtChain offre
+plusieurs possibilités d'évolution.
+
+\subsection{Déploiement sur un réseau public}
+
+Une première perspective consiste à déployer
+les contrats intelligents sur un réseau Ethereum
+de test public, puis à envisager leur déploiement
+en production après une validation approfondie.
+
+Cette évolution permettrait d'étendre l'accès
+à la plateforme et d'évaluer son fonctionnement
+dans un environnement distribué réel.
+
+\subsection{Amélioration de la disponibilité des ressources}
+
+L'utilisation de plusieurs noeuds IPFS ou de
+services de pinning distribués permettrait
+de renforcer la disponibilité des oeuvres
+numériques et de leurs métadonnées.
+
+Cette évolution préserverait le principe
+d'adressage par contenu adopté dans
+l'architecture actuelle.
+
+\subsection{Enrichissement de la plateforme}
+
+ArtChain pourrait également intégrer de nouvelles
+fonctionnalités, telles que l'historique des
+transactions, les profils des artistes et
+les statistiques de commercialisation.
+
+Ces extensions contribueraient à améliorer
+l'expérience utilisateur et à enrichir les
+possibilités offertes aux artistes et
+aux collectionneurs.
+
+\section{Conclusion du chapitre}
+
+Les perspectives identifiées s'inscrivent
+dans une démarche d'évolution progressive
+de la plateforme.
+
+L'architecture développée constitue une base
+fonctionnelle pour la mise en oeuvre d'une
+place de marché décentralisée associant
+les NFT, les enchères et la rémunération
+automatisée des créateurs.
 % ==========================================
 % CONCLUSION
 % ==========================================
 
 \chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
 
-\addcontentsline{toc}{chapter}
-{Conclusion générale}
+Ce projet avait pour objectif la conception et la
+réalisation d'une place de marché décentralisée
+dédiée à la création et à la commercialisation
+d'oeuvres numériques sous forme de NFT, tout en
+assurant la rémunération des créateurs lors des
+reventes.
 
-% A compléter après validation de la solution.
+Pour répondre à cette problématique, nous avons
+développé ArtChain, une application reposant sur
+la blockchain Ethereum, les contrats intelligents
+Solidity et le système de stockage IPFS.
+
+La solution permet la création de NFT conformes
+au standard ERC-721, leur commercialisation à
+prix fixe ou par enchère chronométrée, ainsi que
+la distribution automatique des royalties selon
+le standard EIP-2981.
+
+L'intégration de ces fonctionnalités dans une
+interface web développée avec React permet de
+simplifier les interactions entre les utilisateurs
+et les contrats intelligents.
+
+Les résultats des tests unitaires et des
+expérimentations fonctionnelles ont confirmé
+le bon fonctionnement des principaux mécanismes
+de la plateforme, notamment les transferts de
+propriété, la gestion des enchères, les
+remboursements et la rémunération des créateurs.
+
+Sur le plan pédagogique, ce projet nous a permis
+d'approfondir notre compréhension de la blockchain,
+des applications décentralisées et des interactions
+entre les technologies on-chain et off-chain.
+
+En définitive, ArtChain illustre l'intérêt de
+la blockchain dans la commercialisation des
+actifs numériques et constitue une base
+fonctionnelle pour le développement de plateformes
+décentralisées favorisant la transparence des
+transactions et la rémunération des créateurs.
 
 % ==========================================
 % BIBLIOGRAPHIE
